@@ -18,7 +18,7 @@ from collections import deque
 HOST = os.environ.get("L4D2_STATUS_HOST", "127.0.0.1")
 PORT = int(os.environ.get("L4D2_STATUS_PORT", "8092"))
 PUBLIC_IP = os.environ.get("L4D2_PUBLIC_IP", "103.236.92.143")
-QUERY_HOST = os.environ.get("L4D2_QUERY_HOST", "127.0.0.1")
+QUERY_HOST = os.environ.get("L4D2_QUERY_HOST", PUBLIC_IP)
 GAME_PORT = int(os.environ.get("L4D2_GAME_PORT", "23334"))
 GAME_DIR = Path(os.environ.get("L4D2_GAME_DIR", "/www/l4d2server/left4dead2"))
 BANNED_USER_CFG = GAME_DIR / "cfg" / "banned_user.cfg"

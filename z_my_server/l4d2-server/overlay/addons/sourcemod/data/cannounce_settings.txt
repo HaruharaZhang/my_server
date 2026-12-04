@@ -1,0 +1,19 @@
+"CountryShow"
+{
+	"messages"
+	{
+		"playerjoin"		"[东云研究所] 玩家 {GREEN}{PLAYERNAME} {DEFAULT}<{LIGHTGREEN}{STEAMID}{DEFAULT}> 加入了游戏，来自 {GREEN}{PLAYERCOUNTRY} {DEFAULT}({LIGHTGREEN}{PLAYERCOUNTRYSHORT}{DEFAULT})"
+		"playerdisc"		"[东云研究所] 玩家 {GREEN}{PLAYERNAME} {DEFAULT}<{LIGHTGREEN}{STEAMID}{DEFAULT}> 离开了游戏 {DEFAULT}{DISC_REASON}"
+		"randomdisc1"		"If sm_ca_randomdisc = 1 (default), then 'playerdisc' will be used"
+		"randomdisc2"		"If sm_ca_randomdisc >= 2, then the 'randomdiscN' messages will be used instead of 'playerdisc'"
+		"randomdisc3"		"Add as many random messages as the value of sm_ca_randomdisc is (if >= 2), else no message might appear"
+	}
+	"messages_admin"
+	{
+		"playerjoin"		"[东云研究所] 已加载您的管理员配置，输入!admin 打开管理员菜单"
+		"playerdisc"		"Placeholders: {PLAYERTYPE}, {PLAYERNAME}, {PLAYERCITY}, {PLAYERREGION}, {PLAYERCOUNTRY}, {PLAYERCOUNTRYSHORT}, {PLAYERCOUNTRYSHORT3}, {STEAMID}, {DISC_REASON}"
+		"randomdisc1"		"The behaviour is the same as for the public enhanced disconnect messages"
+		"randomdisc2"		"Except that sm_ca_randomdiscadmins needs to be set to 1 for these random messages to appear (default is 0)"
+		"randomdisc3"		"Else if sm_ca_showenhancedadmins = 1 and random public messages are on, admins will only get the 'playerdisc' message, but maybe you want exactly that"
+	}
+}
