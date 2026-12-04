@@ -30,7 +30,10 @@ class YtdlpClientTests(unittest.TestCase):
         )
 
         options = youtube_dl.call_args.args[0]
-        self.assertNotIn("extractor_args", options)
+        self.assertEqual(
+            options["extractor_args"],
+            {"youtube": {"skip": ["hls", "translated_subs"]}},
+        )
         self.assertEqual(
             options["js_runtimes"],
             {"node": {"path": "/opt/dyyjs-youtube/node24-runtime/bin/node"}},

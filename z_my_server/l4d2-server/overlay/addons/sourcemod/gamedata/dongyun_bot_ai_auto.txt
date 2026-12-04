@@ -1,0 +1,108 @@
+"Games"
+{
+	"left4dead2"
+	{
+		"Functions"
+		{
+			"SurvivorBot::GetPace"
+			{
+				"signature"		"SurvivorBot::GetPace"
+				"callconv"		"thiscall"
+				"return"		"int"
+				"this"			"entity"
+			}
+
+			"SurvivorBot::IsAbleToCoverFriend"
+			{
+				"signature"		"SurvivorBot::IsAbleToCoverFriend"
+				"callconv"		"thiscall"
+				"return"		"bool"
+				"this"			"entity"
+				"arguments"
+				{
+					"friend"
+					{
+						"type"		"cbaseentity"
+					}
+				}
+			}
+
+			"SurvivorBot::GetAvoidRange"
+			{
+				"signature"		"SurvivorBot::GetAvoidRange"
+				"callconv"		"thiscall"
+				"return"		"float"
+				"this"			"entity"
+				"arguments"
+				{
+					"threat"
+					{
+						"type"		"cbaseentity"
+					}
+				}
+			}
+
+			"SearchSurroundingAreas_FindBattlestationScan"
+			{
+				"signature"		"SearchSurroundingAreas_FindBattlestationScan"
+				"callconv"		"cdecl"
+				"return"		"void"
+				"this"			"ignore"
+				"arguments"
+				{
+					"startArea"
+					{
+						"type"		"int"
+					}
+					"startPos"
+					{
+						"type"		"int"
+					}
+					"func"
+					{
+						"type"		"int"
+					}
+					"travelDistanceLimit"
+					{
+						"type"		"float"
+					}
+					"maxStepUpLimit"
+					{
+						"type"		"int"
+					}
+					"maxDropDownLimit"
+					{
+						"type"		"int"
+					}
+				}
+			}
+		}
+
+		"Signatures"
+		{
+			"SurvivorBot::GetPace"
+			{
+				"library"		"server"
+				"linux"			"@_ZNK11SurvivorBot7GetPaceEv"
+			}
+
+			"SurvivorBot::IsAbleToCoverFriend"
+			{
+				"library"		"server"
+				"linux"			"@_ZNK11SurvivorBot19IsAbleToCoverFriendEP13CTerrorPlayer"
+			}
+
+			"SurvivorBot::GetAvoidRange"
+			{
+				"library"		"server"
+				"linux"			"@_ZNK11SurvivorBot13GetAvoidRangeEP11CBaseEntity"
+			}
+
+			"SearchSurroundingAreas_FindBattlestationScan"
+			{
+				"library"		"server"
+				"linux"			"@_Z22SearchSurroundingAreasI21FindBattlestationScanEvP8CNavAreaRK6VectorRT_fji"
+			}
+		}
+	}
+}

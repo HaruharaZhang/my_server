@@ -28,6 +28,9 @@ z_my_server/minecraft/
 z_my_server/minecraft-server/ops.json
 z_my_server/minecraft-server/whitelist.json
 
+# Local L4D2 plugin development workspace (contains source, secrets, and private backups)
+L4D2_server/
+
 # L4D2 plugin source code, runtime secrets, and player databases
 z_my_server/l4d2-server/**/*.sp
 z_my_server/l4d2-server/**/*.inc
