@@ -28,6 +28,15 @@ z_my_server/minecraft/
 z_my_server/minecraft-server/ops.json
 z_my_server/minecraft-server/whitelist.json
 
+# L4D2 plugin source code, runtime secrets, and player databases
+z_my_server/l4d2-server/**/*.sp
+z_my_server/l4d2-server/**/*.inc
+z_my_server/l4d2-server/**/scripting/
+z_my_server/l4d2-server/**/*.sq3
+z_my_server/l4d2-server/**/admins_simple.ini*
+z_my_server/l4d2-server/**/banned_user.cfg
+z_my_server/l4d2-server/**/server_secrets.cfg
+
 # Build output, dependencies, caches, and editor files
 **/.DS_Store
 **/.git/

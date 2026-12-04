@@ -13,7 +13,7 @@ git cat-file -e "$target^{commit}" 2>/dev/null || {
   exit 2
 }
 
-components=(webpage xiaoyu status news youtube bilibili horizon minecraft deployment)
+components=(webpage xiaoyu news youtube bilibili horizon minecraft l4d2 status deployment)
 
 component_paths() {
   case "$1" in
@@ -25,6 +25,7 @@ component_paths() {
     bilibili) printf '%s\n' 'z_my_server/bilibili-relay/' ;;
     horizon) printf '%s\n' 'z_my_server/horizon-deployment/' ;;
     minecraft) printf '%s\n' 'z_my_server/minecraft-server/' ;;
+    l4d2) printf '%s\n' 'z_my_server/l4d2-server/' ;;
     deployment)
       printf '%s\n' 'deploy/server/deploy-my-server' 'deploy/server/VERSION'
       ;;

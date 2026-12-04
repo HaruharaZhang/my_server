@@ -1,0 +1,262 @@
+"Phrases"
+{
+	"About"
+	{
+		"ru"	"Спросите у админов о"
+		"en"	"Ask admins about"
+		"de"	"Frage den Admin nach"
+		"es"	"Pregunale al administrador por"
+		"pl"	"Zapytaj administratora o"
+		"pt"	"Pergunte ao administrador sobre"
+	}
+
+	"HintsTextBlocked"
+	{
+		"ru"	"HintInfo заблокированы для выживших"
+		"en"	"HintInfo are blocked for survivors"
+		"de"	"HintInfo sind für die Überlebenden ausgeschaltet"
+		"es"	"HintInfo está desactivado para los supervivientes"
+		"pl"	"HintInfo jest wyłączone dla Ocalałych"
+		"pt"	"HintInfo está bloqueado para os sobreviventes"
+	}
+
+	"DID Menu"
+	{
+		"ru"	"Панель повреждений"
+		"en"	"Set Damage Display mode"
+		"de"	"Modus des Schadenfensters einstellen"
+		"es"	"Cambiar el modo de la pantalla de daño"
+		"pl"	"Wybierz tryb"
+		"pt"	"Definir modo de exibição de dano"
+	}
+
+	"menu stay mode"
+	{
+		"ru"	"Режим не изменен"
+		"en"	"Display mode not changed"
+		"de"	"Anzeigemodus nicht gewechselt"
+		"es"	"El modo de la pantalla de daño no se ha cambiado"
+		"pl"	"Tryb nie został zmieniony"
+		"pt"	"Modo de exibição não foi alterado"
+	}
+
+	"menu get mode"
+	{
+		"ru"	"Режим изменен на"
+		"en"	"Display mode changed to"
+		"de"	"Anzeigemodus gewechselt zu"
+		"es"	"El modo de la pantalla de daño ha cambiado a"
+		"pl"	"Tryb został zmieniony na"
+		"pt"	"Modo de exibição alterado para"
+	}
+
+	"menu current use"
+	{
+		"ru"	"Выбрано"
+		"en"	"Current"
+		"de"	"Aktuell"
+		"es"	"Actual"
+		"pl"	"Aktualnie"
+		"pt"	"Atual"
+	}
+
+	"menu all mode"
+	{
+		"ru"	"Отображать все"
+		"en"	"Show all damage"
+		"de"	"Zeige jeden Schaden"
+		"es"	"Muestra todo el daño"
+		"pl"	"Pokaż wszystkie obrażenia"
+		"pt"	"Mostrar todo o dano"
+	}
+
+	"menu done mode"
+	{
+		"ru"	"Отображать нанесенные"
+		"en"	"Show only damage done"
+		"de"	"Zeige ausgeteilten Schaden"
+		"es"	"Muestra solamente el daño repartido"
+		"pl"	"Pokaż tylko zadane obrażenia"
+		"pt"	"Mostrar apenas o dano causado"
+	}
+
+	"menu received mode"
+	{
+		"ru"	"Отображать полученные"
+		"en"	"Show only damage received"
+		"de"	"Zeiger erhaltenen Schaden"
+		"es"	"Muestra solamente el daño recibido"
+		"pl"	"Pokaż tylko otrzymane obrażenia"
+		"pt"	"Mostrar apenas o dano recebido"
+	}
+
+	"menu disable mode"
+	{
+		"ru"	"Отключить"
+		"en"	"Disable"
+		"de"	"Ausgeschaltet"
+		"es"	"Deactivado"
+		"pl"	"Wyłącz"
+		"pt"	"Desativado"
+	}
+
+	"DID PDeath Menu"
+	{
+		"ru"	"Показать при смерти"
+		"en"	"Display On Death"
+		"de"	"Bei Tod anzeigen"
+		"es"	"Mostrar al morir"
+		"pl"	"Pokaż po śmierci"
+		"pt"	"Mostrar ao morrer"
+	}
+
+	"menu PDeath total"
+	{
+		"ru"	"Тотальные повреждения"
+		"en"	"Total Damage"
+		"de"	"Gesamtschaden"
+		"es"	"Daño total"
+		"pl"	"Całkowite obrażenia"
+		"pt"	"Dano Total"
+	}
+
+	"menu PDeath current"
+	{
+		"ru"	"Повреждения за текущий спаун"
+		"en"	"Damage Since Last Spawn"
+		"de"	"Schaden seit den letzten Spawn"
+		"es"	"Daño desde el comienzo"
+		"pl"	"Obrażenia od ostatniego rozpoczęcia"
+		"pt"	"Dano desde o último spawn"
+	}
+
+	"DID Current Total Menu"
+	{
+		"ru"	"Показать"
+		"en"	"Show"
+		"de"	"Zeigen"
+		"es"	"Mostrar"
+		"pl"	"Pokaż"
+		"pt"	"Mostrar"
+	}
+
+	"Hint EtoP Hurt"
+	{
+		"ru"	"нанес вам повреждений:"
+		"en"	"hit you for:"
+		"de"	"Schaden erhalten:"
+		"es"	"Daño recibidio:"
+		"pl"	"odebrał Ci:"
+		"pt"	"lhe causou:"
+	}
+
+	"Hint PtoE Hurt"
+	{
+		"ru"	"Вы нанесли повреждений"
+		"en"	"Damage done to"
+		"de"	"Schaden ausgeteilt an"
+		"es"	"Daño repartido a:"
+		"pl"	"Zadałeś obrażenia"
+		"pt"	"Dano causado a"
+	}
+
+	"Hint Noob Hurt"
+	{
+		"ru"	"Я нуб!!! Нанес себе повреждений"
+		"en"	"I noob!!! Dealt damage to yourself"
+		"de"	"Ich noob habe mir selber Schaden zugefügt"
+		"es"	"Que perdedor, te has hecho daño a ti mismo"
+		"pl"	"Jestem noobem! Odebrałem sobie"
+		"pt"	"Que pitoco, causou dano a ele mesmo"
+	}
+
+	"DID Current Panel"
+	{
+		"ru"	"ПОВРЕЖДЕНИЯ ЗА СПАУН"
+		"en"	"DAMAGE SINCE SPAWN"
+		"de"	"SCHADEN SEIT DEM SPAWN"
+		"es"	"DAÑO DESDE EL COMIENZO"
+		"pl"	"OBRAŻENIA OD ROZPOCZĘCIA"
+		"pt"	"DANO DESDE O ÚLTIMO SPAWN"
+	}
+
+	"DID Total Panel"
+	{
+		"ru"	"ТОТАЛЬНЫЕ ПОВРЕЖДЕНИЯ"
+		"en"	"TOTAL DAMAGE"
+		"de"	"GESAMTSCHADEN"
+		"es"	"DAÑO TOTAL"
+		"pl"	"CAŁKOWITE OBRAŻNIA"
+		"pt"	"DANO TOTAL"
+	}
+
+	"pnl dmg done"
+	{
+		"ru"	"Нанесено повреждений врагу"
+		"en"	"Damage done to enemy"
+		"de"	"Schaden an Feind"
+		"es"	"Daño repartido al enemigo"
+		"pl"	"Obrażenia zadane przeciwnikowi"
+		"pt"	"Dano causado ao inimigo"
+	}
+
+	"pnl dmg doneta"
+	{
+		"ru"	"Нанесено повреждений по своим"
+		"en"	"Damage done to team"
+		"de"	"Schaden an eigenen Team"
+		"es"	"Daño repartido al propio equipo"
+		"pl"	"Obrażenia zadane zespołowi"
+		"pt"	"Dano causado ao time"
+	}
+
+	"pnl dmg receive"
+	{
+		"ru"	"Получено повреждений от врага"
+		"en"	"Damage received from enemy"
+		"de"	"Schaden von Feind erhalten"
+		"es"	"Daño recibido del enemigo"
+		"pl"	"Przeciwnicy zadali obrażeń"
+		"pt"	"Dano recebido pelo inimigo"
+	}
+
+	"pnl dmg zombie"
+	{
+		"ru"	"Получено повреждений от зомби"
+		"en"	"Damage received from infected"
+		"de"	"Schaden durch Infizierten erhalten"
+		"es"	"Daño recibido por los zombies"
+		"pl"	"Zarażeni zadali obrażeń"
+		"pt"	"Dano recebido pelos infectados"
+	}
+
+	"pnl dmg receiveta"
+	{
+		"ru"	"Получено повреждений от своих"
+		"en"	"Damage received from team"
+		"de"	"Schaden durch Team erhalten"
+		"es"	"Daño recibido por el propio equipo"
+		"pl"	"Zespół zadał obrażeń"
+		"pt"	"Dano recebido pelo time"
+	}
+
+	"pnl kill zombie"
+	{
+		"ru"	"Убито инфицированных"
+		"en"	"Infected killed"
+		"de"	"Infizierte getötet"
+		"es"	"Zombies matados"
+		"pl"	"Zabitych zarażonych"
+		"pt"	"Infectados mortos"
+	}
+
+	"pnl kill player"
+	{
+		"ru"	"Убито игроков"
+		"en"	"Players killed"
+		"de"	"Spieler getötet"
+		"es"	"Jugadores matados"
+		"pl"	"Zabitych graczy"
+		"pt"	"Jogadores mortos"
+	}
+}

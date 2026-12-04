@@ -186,18 +186,37 @@ def domain_info(name):
             "certificate": cert, "observed_at": observed}
 
 
-def news_info():
-    snap = load_json("/opt/dyyjs-news/state/status.json", {})
-    if snap:
-        snap["observed_at"] = snap.get("finished_at") or snap.get("started_at")
-        return snap
-    files = sorted(Path("/opt/dyyjs-news/out").glob("items-*.json"), reverse=True)
-    if not files: return {**status("unknown", detail="尚无结构化运行记录")}
-    payload = load_json(files[0], {}); items = payload.get("items", [])
-    cats = Counter(x.get("category", "其他") for x in items)
-    return {"status": "warning", "last_success": datetime.fromtimestamp(files[0].stat().st_mtime, UTC).isoformat(),
-            "content_date": files[0].stem.removeprefix("items-"), "item_count": len(items), "category_counts": cats,
-            "models": payload.get("models_used", []), "usage": {}, "detail": "等待下次任务补充完整统计", "observed_at": now_iso()}
+def l4d2_info():
+    try:
+        req = urllib.request.Request("http://127.0.0.1:8092/api/status.json", headers={"User-Agent": "dyyjs-status/1"})
+        with urllib.request.urlopen(req, timeout=2) as response:
+            payload = json.load(response)
+        game = payload.get("game") or {}
+        service = payload.get("service") or {}
+        online = bool(game.get("online"))
+        active = service.get("active_state") == "active"
+        state = "healthy" if online and active else "critical" if not active else "warning"
+        return {
+            "status": state,
+            "online": online,
+            "map": str(game.get("map") or ""),
+            "players": int(game.get("players") or 0),
+            "max_players": int(game.get("max_players") or 0),
+            "latency_ms": game.get("latency_ms"),
+            "service_state": str(service.get("sub_state") or service.get("active_state") or "unknown"),
+            "observed_at": now_iso(),
+        }
+    except (OSError, ValueError):
+        return {
+            "status": "warning",
+            "online": False,
+            "map": "",
+            "players": 0,
+            "max_players": 0,
+            "latency_ms": None,
+            "service_state": "unavailable",
+            "observed_at": now_iso(),
+        }
 
 
 def youtube_info():
@@ -241,11 +260,10 @@ def storage_info():
     result = []
     for name, path in (
         ("静态网站", "/var/www/dyyjs"),
-        ("新闻系统", "/opt/dyyjs-news"),
-        ("Horizon 日报", "/opt/dyyjs-horizon"),
+        ("求生之路 2", "/www/l4d2server"),
         ("视频系统", "/opt/dyyjs-youtube"),
     ):
-        rc, out, _ = run(["du", "-sb", path], timeout=2)
+        rc, out, _ = run(["du", "-sb", path], timeout=4)
         result.append({"name": name, "bytes": int(out.split()[0]) if rc == 0 and out else None, "observed_at": now_iso()})
     return result
 
@@ -259,8 +277,8 @@ def security_info():
 
 
 def recent_events():
-    units = ["caddy", "dyyjs-news", "dyyjs-horizon", "dyyjs-youtube", "dyyjs-youtube-pot", "mihomo",
-             "dyyjs-status", "dyyjs-status-sampler"]
+    units = ["caddy", "l4d2", "l4d2-status", "dyyjs-youtube", "dyyjs-youtube-pot",
+             "dyyjs-bilibili", "mihomo", "dyyjs-status", "dyyjs-status-sampler"]
     cmd = ["journalctl", "--since=-7 days", "-p", "warning", "--no-pager", "-o", "json", "-n", "300"]
     for unit in units: cmd += ["-u", unit]
     _, out, _ = run(cmd, timeout=3); grouped = {}
@@ -305,11 +323,11 @@ def main():
         if failed and failure_counts[domain["name"]] < 2:
             domain["status"] = "warning"
     snapshot = {"generated_at": generated, "overall_status": "healthy", "system": {k:v for k,v in system.items() if k not in ("counters", "cpu_counters")},
-                "services": services, "news": news_info(), "youtube": youtube_info(),
+                "services": services, "l4d2": l4d2_info(), "youtube": youtube_info(),
                 "network": {"status": "healthy" if all(x["status"] == "healthy" for x in domains) and traffic["status"] == "healthy" else "warning", "direct": "available", "proxy": "available", "traffic_sampler": traffic, "observed_at": generated},
                 "domains": domains, "timers": timers, "storage": storage, "security": security,
                 "recent_events": events, "collector": {"status": "healthy", "version": cfg["version"], "duration_ms": 0, "last_success": generated, "observed_at": generated}}
-    states = [snapshot["system"]["status"], snapshot["security"]["status"], snapshot["news"]["status"],
+    states = [snapshot["system"]["status"], snapshot["security"]["status"], snapshot["l4d2"]["status"],
               snapshot["youtube"]["status"], snapshot["network"]["status"]] + [x["status"] for x in services + domains + timers]
     snapshot["overall_status"] = "critical" if "critical" in states else "warning" if "warning" in states else "healthy"
     snapshot["collector"]["duration_ms"] = round((time.monotonic() - started) * 1000)
@@ -317,7 +335,7 @@ def main():
     history = load_json(state_dir / "history.json", {"points": []}); points = history.get("points", [])
     if not history.get("network_peak_v1"):
         points = [{**point, "rx": None, "tx": None} for point in points]
-    points.append({"at": generated, "cpu": system["cpu_percent"], "memory": system["memory_percent"], "disk": system["disk_percent"], "rx": traffic["rx_peak_bps"], "tx": traffic["tx_peak_bps"], "news_success": snapshot["news"].get("success")})
+    points.append({"at": generated, "cpu": system["cpu_percent"], "memory": system["memory_percent"], "disk": system["disk_percent"], "rx": traffic["rx_peak_bps"], "tx": traffic["tx_peak_bps"]})
     cutoff = time.time() - 7 * 86400
     points = [x for x in points[-2016:] if datetime.fromisoformat(x["at"]).timestamp() >= cutoff]
     public_history = {"generated_at": generated, "network_peak_v1": True, "points": points}

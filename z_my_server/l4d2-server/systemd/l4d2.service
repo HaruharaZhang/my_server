@@ -1,0 +1,22 @@
+[Unit]
+StartLimitIntervalSec=300
+StartLimitBurst=5
+Description=Left 4 Dead 2 Dedicated Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=steam
+Group=steam
+WorkingDirectory=/www/l4d2server
+ExecStart=/www/l4d2server/srcds_run -game left4dead2 -dedicated -maxplayers 10 -port 23334 -sport 26900 -clientport 27005 +map c2m1_highway +sv_pure 0 -condebug -tickrate 100
+Restart=on-failure
+RestartSec=10
+KillSignal=SIGINT
+StandardOutput=journal
+StandardError=journal
+LimitNOFILE=100000
+
+[Install]
+WantedBy=multi-user.target

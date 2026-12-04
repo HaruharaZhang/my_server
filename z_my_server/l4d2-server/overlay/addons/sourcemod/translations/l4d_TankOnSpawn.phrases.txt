@@ -1,0 +1,160 @@
+/*
+	Following named colors are supported:
+	 - {white}	(use instead of \x01 )
+	 - {cyan}	(use instead of \x03 )
+	 - {orange}	(use instead of \x04 )
+	 - {green}	(use instead of \x05 )
+*/
+
+"Phrases"
+{
+	"no_access"
+	{
+		"en"		"{cyan}[VoteTanks]{orange} You have no access to this vote."
+		"chi"		"{cyan}[东云研究所]{orange} 只有管理员才可以发起坦克投票"
+		"ru"		"{cyan}[VoteTanks]{orange} У вас нет доступа к этому голосованию."
+	}
+	"vote_in_progress"
+	{
+		"en"		"{cyan}[VoteTanks]{orange} Another vote is not over!"
+		"chi"		"{cyan}[东云研究所]{orange} 坦克投票正在进行"
+		"ru"		"{cyan}[VoteTanks]{orange} Другое голосование ещё не закончилось!"
+	}
+	"Yes"
+	{
+		"en"		"Yes"
+		"ru"		"Да"
+	}
+	"No"
+	{
+		"en"		"No"
+		"ru"		"Нет"
+	}
+	"too_often"
+	{
+		"en"		"{cyan}[VoteTanks]{orange} You can't vote too often!"
+		"chi"		"{cyan}[东云研究所]{orange} 投票过于频繁"
+		"ru"		"{cyan}[VoteTanks]{orange} Вы не можете голосовать слишком часто!"
+	}
+	"veto"
+	{
+		"en"		"{orange}Current vote is vetoed by {green}%N"
+		"chi"		"{orange}当前投票被管理员强行中断，处理人： {green}%N"
+		"ru"		"{green}%N {orange}наложил вето на голосование"
+	}
+	"votepass"
+	{
+		"en"		"{orange}Current vote is passed by {green}%N"
+		"chi"		"{orange}当前投票被管理员强行通过，处理人： {green}%N"
+		"ru"		"{green}%N {orange}принудительно продвинул голосование"
+	}
+	"tank_count_vote"
+	{
+		"en"		"Change tank count to"
+		"chi"		"更改坦克数量至"
+		"ru"		"Изменить кол-во танков до"
+	}
+	"tank_hp_vote"
+	{
+		"en"		"Change tank health to"
+		"chi"		"更改坦克血量至"
+		"ru"		"Изменить здоровье танков до"
+	}
+	"set_count"
+	{
+		"#format"	"{1:i}"
+		"en"		"Set count [{1}]"
+		"chi"		"投票坦克数量： [{1}]"
+		"ru"		"Установить кол-во [{1}]"
+	}
+	"vote_count"
+	{
+		"#format"	"{1:i}"
+		"en"		"[VoteTanks] Vote for tanks count: {1}"
+		"chi"		"[东云研究所] 将坦克数量设置为： {1}"
+		"ru"		"[VoteTanks] Голосование за кол-во танков: {1}"
+	}
+	"set_hp"
+	{
+		"#format"	"{1:i}"
+		"en"		"Set health [{1}]"
+		"chi"		"投票坦克生命值 [{1}]"
+		"ru"		"Установить здоровье [{1}]"
+	}
+	"vote_hp"
+	{
+		"#format"	"{1:i}"
+		"en"		"[VoteTanks] Vote for tanks HP"
+		"chi"		"[东云研究所] 为坦克生命值投票"
+		"ru"		"[VoteTanks] Голосование за здоровье танков: {1}"
+	}
+	"n_tanks"
+	{
+		"#format"	"{1:i}"
+		"en"		"{1} tank(s)"
+		"chi"		"{1} 个坦克"
+		"ru"		"{1} танк(ов)"
+	}
+	"Select_Quantity"
+	{
+		"en"		"Select the quantity of tanks:"
+		"chi"		"选择想要的坦克数量"
+		"ru"		"Выберите количество танков:"
+	}
+	"Select_HP"
+	{
+		"en"		"Select the health of the tanks:"
+		"chi"		"选择想要的坦克血量"
+		"ru"		"На сколько здоровым должен быть танк?"
+	}
+	"count_is_set"
+	{
+		"#format"	"{1:i}"
+		"en"		"{green}Tanks count in wave is now: {orange}{1}"
+		"chi"		"{green}当前坦克数量： {orange}{1}"
+		"ru"		"{green}Кол-во танков в волне теперь: {orange}{1}"
+	}
+	"hp_is_set"
+	{
+		"#format"	"{1:i}"
+		"en"		"{green}Tanks health is now: {orange}{1}"
+		"chi"		"{green}当前坦克生命值 {orange}{1}"
+		"ru"		"{green}Здоровье танков теперь будет: {orange}{1}"
+	}	
+	"tank_param"
+	{
+		"en"		"Tank settings:"
+		"chi"		"坦克设置"
+		"ru"		"Настройки танков:"
+	}
+	"spawn_tank"
+	{
+		"en"		"Spawn tank(s)"
+		"chi"		"立刻生成坦克"
+		"ru"		"Создать танк(ов)"
+	}
+	"vote_failed"
+	{
+		"en"		"{cyan}Vote {orange}is failed."
+		"chi"		"{cyan}投票 {orange}未通过！"
+		"ru"		"{cyan}Голосование {orange}провалилось."
+	}
+	"vote_success"
+	{
+		"en"		"{cyan}Vote {orange}is success."
+		"en"		"{cyan}投票 {orange}通过！"
+		"ru"		"{cyan}Голосование {orange}успешно."
+	}
+	"Tank"
+	{
+		"en"		"Tank"
+		"chi"		"正在生成坦克！坦克数量："
+		"ru"		"Танк"
+	}
+	"health"
+	{
+		"en"		"Health"
+		"en"		"生命值"
+		"ru"		"Здоровье"
+	}
+}

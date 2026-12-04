@@ -1,0 +1,4 @@
+"AddonList"
+{
+	"melee_weapon_unlock.vpk"		"1"
+}

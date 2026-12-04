@@ -5,7 +5,7 @@ import ytdlp_client
 
 
 YOUTUBE_CONFIG = {
-    "player_client": "mweb",
+    "player_client": "",
     "node_runtime_path": "/opt/dyyjs-youtube/node24-runtime/bin/node",
     "socket_timeout_seconds": 60,
 }
@@ -13,7 +13,7 @@ YOUTUBE_CONFIG = {
 
 class YtdlpClientTests(unittest.TestCase):
     @mock.patch("ytdlp_client.yt_dlp.YoutubeDL")
-    def test_resolve_enables_mweb_node_and_timeout(self, youtube_dl):
+    def test_resolve_enables_node_and_timeout_with_default_clients(self, youtube_dl):
         instance = youtube_dl.return_value.__enter__.return_value
         instance.extract_info.return_value = {
             "title": "test",
@@ -30,7 +30,7 @@ class YtdlpClientTests(unittest.TestCase):
         )
 
         options = youtube_dl.call_args.args[0]
-        self.assertEqual(options["extractor_args"], {"youtube": {"player_client": ["mweb"]}})
+        self.assertNotIn("extractor_args", options)
         self.assertEqual(
             options["js_runtimes"],
             {"node": {"path": "/opt/dyyjs-youtube/node24-runtime/bin/node"}},

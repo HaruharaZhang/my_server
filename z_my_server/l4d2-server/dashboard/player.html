@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>东云研究所-玩家日志</title>
+  <link rel="icon" type="image/png" href="assets/air-duct-icon.png">
+  <link rel="apple-touch-icon" href="assets/air-duct-icon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080b10;
+      --panel: rgba(18, 24, 33, 0.88);
+      --panel-2: rgba(24, 31, 42, 0.82);
+      --line: rgba(255, 255, 255, 0.11);
+      --text: #edf2f7;
+      --muted: #9aa8b7;
+      --green: #3ee07f;
+      --red: #ff5e6c;
+      --blue: #71b7ff;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.34);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(62, 224, 127, 0.16), transparent 28rem),
+        radial-gradient(circle at 90% 0%, rgba(113, 183, 255, 0.16), transparent 32rem),
+        var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.88), transparent 78%);
+      animation: drift 18s linear infinite;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      width: 44vw;
+      height: 44vw;
+      min-width: 380px;
+      min-height: 380px;
+      left: 52vw;
+      top: 28vh;
+      pointer-events: none;
+      background: conic-gradient(from 90deg, transparent, rgba(62,224,127,0.11), transparent, rgba(113,183,255,0.10), transparent);
+      filter: blur(32px);
+      opacity: 0.65;
+      animation: sweep 24s ease-in-out infinite alternate;
+    }
+    @keyframes drift { from { transform: translate3d(0,0,0); } to { transform: translate3d(46px,46px,0); } }
+    @keyframes sweep { from { transform: translate3d(-4vw,-2vh,0) rotate(0deg); } to { transform: translate3d(3vw,5vh,0) rotate(28deg); } }
+    .page {
+      position: relative;
+      z-index: 1;
+      width: min(1440px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 80px;
+    }
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      padding: 16px 0 22px;
+    }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(28px, 4vw, 52px); line-height: 1; font-weight: 800; }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 10px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 160ms;
+    }
+    .back-link:hover { color: var(--text); }
+    .top-tools {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+    .search {
+      width: min(320px, 100%);
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255,255,255,0.055);
+      color: var(--text);
+      padding: 8px 11px;
+      outline: none;
+      font: inherit;
+      font-size: 14px;
+    }
+    .search:focus { border-color: rgba(113,183,255,0.45); }
+    .timer-badge, select, button {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--muted);
+      font: inherit;
+      font-size: 13px;
+    }
+    .timer-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+    .timer-countdown { color: var(--blue); font-weight: 700; min-width: 28px; text-align: right; }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+    .card {
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      backdrop-filter: blur(14px);
+      min-width: 0;
+    }
+    .card-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .card h2 { font-size: 15px; text-transform: uppercase; color: #d9e4ef; }
+    .controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    select { padding: 7px 28px 7px 10px; }
+    button {
+      padding: 7px 12px;
+      color: var(--text);
+      cursor: pointer;
+      transition: background 160ms, color 160ms;
+    }
+    button:hover:not(:disabled) { background: rgba(255,255,255,0.08); }
+    button:disabled { opacity: 0.45; cursor: default; }
+    .page-label { color: var(--muted); font-size: 13px; min-width: 54px; text-align: center; }
+    .table-wrap { overflow-x: auto; border-radius: 8px; }
+    table { width: 100%; min-width: 720px; border-collapse: collapse; table-layout: fixed; }
+    th, td {
+      padding: 10px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      overflow-wrap: anywhere;
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.04);
+    }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: rgba(255,255,255,0.025); }
+    .time-col { width: 190px; white-space: nowrap; padding-right: 24px; }
+    .name-col { width: 160px; font-weight: 650; padding-left: 18px; }
+    .action-col, .team-col, .scope-col { width: 84px; }
+    .map-col { width: 150px; }
+    .empty {
+      padding: 32px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+    }
+    .empty-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+    .status-line { color: var(--muted); font-size: 13px; margin-top: 10px; }
+    .site-footer {
+      text-align: center;
+      padding: 28px 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+      position: relative;
+      z-index: 1;
+    }
+    @media (max-width: 980px) {
+      header { grid-template-columns: 1fr; }
+      .top-tools { justify-content: flex-start; }
+    }
+    @media (max-width: 620px) {
+      .page { width: calc(100% - 20px); padding-top: 16px; }
+      .card { padding: 14px; }
+      .search { width: 100%; }
+      .top-tools { align-items: stretch; }
+      .timer-badge { width: 100%; justify-content: space-between; }
+      th, td { padding: 9px 7px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div>
+        <a href="./" class="back-link">← 返回状态页</a>
+        <h1>东云研究所-玩家日志</h1>
+      </div>
+      <div class="top-tools">
+        <div class="timer-badge">
+          <span id="lastRefreshLabel">刷新中</span>
+          <span class="timer-countdown" id="countdown">—</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="card">
+        <div class="card-head">
+          <h2>进入 / 退出日志</h2>
+          <div class="controls">
+            <select id="sessionsLimit" aria-label="进入退出日志每页条数">
+              <option value="20">20 条</option>
+              <option value="50">50 条</option>
+              <option value="100">100 条</option>
+            </select>
+            <button id="sessionsPrev">上一页</button>
+            <span class="page-label" id="sessionsPage">1 / ?</span>
+            <button id="sessionsNext">下一页</button>
+          </div>
+        </div>
+        <div id="sessionsStatus" class="status-line"></div>
+        <div class="table-wrap" id="sessionsWrap"><div class="empty">加载中…</div></div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <h2>聊天记录</h2>
+          <div class="controls">
+            <select id="chatsLimit" aria-label="聊天记录每页条数">
+              <option value="20">20 条</option>
+              <option value="50">50 条</option>
+              <option value="100">100 条</option>
+            </select>
+            <button id="chatsPrev">上一页</button>
+            <span class="page-label" id="chatsPage">1 / ?</span>
+            <button id="chatsNext">下一页</button>
+          </div>
+        </div>
+        <div id="chatsStatus" class="status-line"></div>
+        <div class="table-wrap" id="chatsWrap"><div class="empty">加载中…</div></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 东云研究所 &nbsp;·&nbsp; All rights reserved.</p>
+  </footer>
+
+  <script>
+    const REFRESH_INTERVAL = 10;
+    const state = {
+      countdown: REFRESH_INTERVAL,
+      sessions: { page: 1, limit: 20, hasNext: false },
+      chats: { page: 1, limit: 20, hasNext: false }
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+
+    function emptyState(title, sub) {
+      return `<div class="empty"><div class="empty-title">${escapeHtml(title)}</div><div>${escapeHtml(sub || '')}</div></div>`;
+    }
+
+    function errorText(error) {
+      if (!error) return '';
+      if (error === 'db_not_found') return '数据库尚未创建。插件加载并产生新日志后会自动出现数据。';
+      if (error === 'schema_unavailable') return '玩家日志数据库结构尚未就绪。';
+      return `读取失败：${error}`;
+    }
+
+    function params(kind) {
+      const s = state[kind];
+      const out = new URLSearchParams({ page: String(s.page), limit: String(s.limit) });
+      return out.toString();
+    }
+
+    async function loadKind(kind) {
+      const url = kind === 'sessions' ? 'api/player/sessions.json' : 'api/player/chats.json';
+      const data = await fetch(`${url}?${params(kind)}`, { cache: 'no-store' }).then(r => r.json());
+      state[kind].hasNext = Boolean(data.has_next);
+      state[kind].page = data.page || state[kind].page;
+      state[kind].limit = data.limit || state[kind].limit;
+      renderKind(kind, data);
+    }
+
+    function renderKind(kind, data) {
+      const wrap = $(`${kind}Wrap`);
+      const status = $(`${kind}Status`);
+      const items = Array.isArray(data.items) ? data.items : [];
+      status.textContent = errorText(data.error);
+      $(`${kind}Page`).textContent = `${state[kind].page} / ${state[kind].hasNext ? '?' : state[kind].page}`;
+      $(`${kind}Prev`).disabled = state[kind].page <= 1;
+      $(`${kind}Next`).disabled = !state[kind].hasNext;
+
+      if (!items.length) {
+        wrap.innerHTML = emptyState('暂无记录', data.error ? errorText(data.error) : '当前筛选条件下没有玩家日志。');
+        return;
+      }
+      if (kind === 'sessions') {
+        wrap.innerHTML = `
+          <table>
+            <thead><tr><th class="time-col">时间</th><th class="name-col">玩家名字</th><th class="action-col">Action</th><th>Reason</th></tr></thead>
+            <tbody>
+              ${items.map(item => `<tr><td class="time-col">${escapeHtml(item.time)}</td><td class="name-col">${escapeHtml(item.player_name)}</td><td class="action-col">${escapeHtml(item.action)}</td><td>${escapeHtml(item.reason)}</td></tr>`).join('')}
+            </tbody>
+          </table>`;
+      } else {
+        wrap.innerHTML = `
+          <table>
+            <thead><tr><th class="time-col">时间</th><th class="name-col">玩家名称</th><th class="team-col">阵营</th><th class="scope-col">范围</th><th>玩家发送内容</th><th class="map-col">正在游玩的地图</th></tr></thead>
+            <tbody>
+              ${items.map(item => `<tr><td class="time-col">${escapeHtml(item.time)}</td><td class="name-col">${escapeHtml(item.player_name)}</td><td class="team-col">${escapeHtml(item.team)}</td><td class="scope-col">${escapeHtml(item.chat_scope)}</td><td>${escapeHtml(item.message)}</td><td class="map-col">${escapeHtml(item.map_name)}</td></tr>`).join('')}
+            </tbody>
+          </table>`;
+      }
+    }
+
+    async function refreshAll(resetCountdown = true) {
+      try {
+        await Promise.all([loadKind('sessions'), loadKind('chats')]);
+        $('lastRefreshLabel').textContent = `已刷新 ${new Date().toLocaleTimeString('zh-CN', { hour12: false })}`;
+      } catch (err) {
+        $('lastRefreshLabel').textContent = '刷新失败';
+      } finally {
+        if (resetCountdown) state.countdown = REFRESH_INTERVAL;
+        $('countdown').textContent = `${state.countdown}s`;
+      }
+    }
+
+    function wirePager(kind) {
+      $(`${kind}Prev`).addEventListener('click', () => {
+        if (state[kind].page > 1) {
+          state[kind].page -= 1;
+          refreshAll();
+        }
+      });
+      $(`${kind}Next`).addEventListener('click', () => {
+        if (state[kind].hasNext) {
+          state[kind].page += 1;
+          refreshAll();
+        }
+      });
+      $(`${kind}Limit`).addEventListener('change', (event) => {
+        state[kind].limit = Number(event.target.value) || 20;
+        state[kind].page = 1;
+        refreshAll();
+      });
+    }
+
+    wirePager('sessions');
+    wirePager('chats');
+    refreshAll();
+    setInterval(() => {
+      state.countdown -= 1;
+      if (state.countdown <= 0) {
+        refreshAll();
+      } else {
+        $('countdown').textContent = `${state.countdown}s`;
+      }
+    }, 1000);
+  </script>
+</body>
+</html>

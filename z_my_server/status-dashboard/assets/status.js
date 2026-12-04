@@ -73,13 +73,14 @@ function render(data) {
     ["启动时间", time(service.since)], ["最近重启", time(service.last_restart)],
   ])).join("") || empty();
 
-  const news = data.news || {};
-  const usage = news.usage || {};
-  $("news").innerHTML = details(news.status, [
-    ["最近成功", time(news.last_success || news.finished_at)], ["内容日期", news.content_date],
-    ["条目总数", news.item_count], ["公开模型", (news.models || []).join("、") || "—"],
-    ["Prompt Token", usage.prompt_tokens], ["Completion Token", usage.completion_tokens],
-    ["API 调用", usage.api_calls], ["任务耗时", duration(news.duration_seconds)],
+  const l4d2 = data.l4d2 || {};
+  $("l4d2").innerHTML = details(l4d2.status, [
+    ["服务器状态", l4d2.online ? "在线" : "离线"],
+    ["当前地图", l4d2.map || "—"],
+    ["在线玩家", l4d2.max_players ? `${l4d2.players ?? 0} / ${l4d2.max_players}` : "—"],
+    ["查询延迟", l4d2.latency_ms == null ? "—" : `${l4d2.latency_ms} ms`],
+    ["服务运行状态", l4d2.service_state || "—"],
+    ["直连地址", "dyyjs.com:23334"],
   ]);
 
   const youtube = data.youtube || {};

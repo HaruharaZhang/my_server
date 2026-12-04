@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deployment contract version 5.
+# Deployment contract version 7.
 set -Eeuo pipefail
 
 base=/opt/my-server
@@ -8,7 +8,7 @@ archive_base=https://codeload.github.com/HaruharaZhang/my_server/tar.gz
 proxy=http://127.0.0.1:7890
 node_bin=/opt/dyyjs-youtube/node24-runtime/bin
 lock_file=/run/lock/my-server-deploy.lock
-allowed_components=(webpage xiaoyu status news youtube bilibili horizon minecraft deployment)
+allowed_components=(webpage xiaoyu news youtube bilibili horizon minecraft l4d2 status deployment)
 webpage_items=(
   manifest.webmanifest favicon.png sw.js pwa-build.json
   update.html update.js archives assets audio fonts icons licenses
@@ -26,7 +26,7 @@ valid_sha() {
 
 validate_components() {
   local requested=$1 component allowed
-  [[ "$requested" =~ ^[a-z]+(,[a-z]+)*$ ]] || {
+  [[ "$requested" =~ ^[a-z0-9]+(,[a-z0-9]+)*$ ]] || {
     echo "invalid component list: $requested" >&2
     exit 2
   }
@@ -252,13 +252,7 @@ snapshot_component() {
       record_unit dyyjs-bilibili.service
       ;;
     horizon)
-      backup_item /opt/dyyjs-horizon/app horizon-app
-      backup_item /opt/dyyjs-horizon/profiles horizon-profiles
-      backup_item /opt/dyyjs-horizon/data/config.json horizon-config
-      backup_item /opt/dyyjs-horizon/jekyll/_config.production.yml horizon-jekyll-config
-      backup_item /opt/dyyjs-horizon/jekyll/Gemfile horizon-gemfile
-      backup_item /opt/dyyjs-horizon/jekyll/Gemfile.lock horizon-gemfile-lock
-      backup_item /usr/local/sbin/run-dyyjs-horizon horizon-runner
+      backup_item /opt/dyyjs-horizon-deploy horizon-deploy
       for unit in dyyjs-horizon.service dyyjs-horizon.timer; do
         backup_item "/etc/systemd/system/$unit" "unit-$unit"; record_unit "$unit"
       done
@@ -268,6 +262,12 @@ snapshot_component() {
       backup_item /opt/dyyjs-minecraft/rcon.py minecraft-rcon
       backup_item /var/www/dyyjs/minecraft/index.html minecraft-index
       record_unit dyyjs-minecraft.service
+      ;;
+    l4d2)
+      backup_item /opt/dyyjs-l4d2-status l4d2-status
+      for unit in l4d2.service l4d2-status.service; do
+        backup_item "/etc/systemd/system/$unit" "unit-$unit"; record_unit "$unit"
+      done
       ;;
     deployment) backup_item /usr/local/sbin/deploy-my-server deployment-script ;;
   esac
@@ -384,9 +384,13 @@ deploy_component() {
     news)
       sync_app "$release/z_my_server/news-pipeline" /opt/dyyjs-news/app
       install_units "$release/z_my_server/news-pipeline/systemd"
-      /opt/dyyjs-news/venv/bin/python -m compileall -q /opt/dyyjs-news/app
-      require_timer dyyjs-news.timer
-      curl_status /news/ 200
+      systemctl disable --now dyyjs-news.timer dyyjs-news.service >/dev/null 2>&1 || true
+      rm -rf -- /opt/dyyjs-news/out /opt/dyyjs-news/state /opt/dyyjs-news/logs /opt/dyyjs-news/venv \
+        /var/www/dyyjs/news /etc/dyyjs-news
+      ! systemctl is-active --quiet dyyjs-news.timer
+      ! systemctl is-active --quiet dyyjs-news.service
+      [[ "$(systemctl is-enabled dyyjs-news.timer 2>/dev/null || true)" == disabled ]]
+      [[ ! -e /etc/dyyjs-news/env ]]
       ;;
     youtube)
       sync_app "$release/z_my_server/youtube-relay" /opt/dyyjs-youtube/app
@@ -418,9 +422,12 @@ deploy_component() {
       ;;
     horizon)
       sync_app "$release/z_my_server/horizon-deployment" /opt/dyyjs-horizon-deploy
-      /opt/dyyjs-horizon-deploy/scripts/install-server.sh
-      require_timer dyyjs-horizon.timer
-      curl_status /horizon/ 200
+      install_units "$release/z_my_server/horizon-deployment/systemd"
+      systemctl disable --now dyyjs-horizon.timer dyyjs-horizon.service >/dev/null 2>&1 || true
+      rm -rf -- /opt/dyyjs-horizon /var/www/dyyjs/horizon /usr/local/sbin/run-dyyjs-horizon
+      ! systemctl is-active --quiet dyyjs-horizon.timer
+      ! systemctl is-active --quiet dyyjs-horizon.service
+      [[ "$(systemctl is-enabled dyyjs-horizon.timer 2>/dev/null || true)" == disabled ]]
       ;;
     minecraft)
       install -m 0755 "$release/z_my_server/minecraft-server/backup-world.sh" /opt/dyyjs-minecraft/backup-world.sh
@@ -430,6 +437,27 @@ deploy_component() {
       [[ "$(systemctl is-enabled dyyjs-minecraft.service 2>/dev/null || true)" == disabled ]]
       ! grep -qE ':(23333|25575)\b' < <(ss -ltn)
       curl_status /minecraft/ 200
+      ;;
+    l4d2)
+      test -x /www/l4d2server/srcds_run
+      test -f /www/l4d2server/left4dead2/cfg/server_secrets.cfg
+      sync_app "$release/z_my_server/l4d2-server/dashboard" /opt/dyyjs-l4d2-status
+      python3 -m compileall -q /opt/dyyjs-l4d2-status
+      rsync -a --exclude '*.sp' --exclude '*.inc' --exclude 'scripting' \
+        "$release/z_my_server/l4d2-server/overlay/" /www/l4d2server/left4dead2/
+      chown -R steam:steam /www/l4d2server/left4dead2/addons /www/l4d2server/left4dead2/cfg \
+        /www/l4d2server/left4dead2/host.txt /www/l4d2server/left4dead2/motd.txt \
+        /www/l4d2server/left4dead2/addonlist.txt /www/l4d2server/left4dead2/addonconfig.cfg
+      install_units "$release/z_my_server/l4d2-server/systemd"
+      systemctl enable l4d2.service l4d2-status.service >/dev/null
+      systemctl restart l4d2.service l4d2-status.service
+      systemctl is-active --quiet l4d2.service
+      systemctl is-active --quiet l4d2-status.service
+      require_listener 8092
+      curl_status /game/l4d2/ 200
+      curl_status /game/l4d2/scoreboard 200
+      curl_status /game/l4d2/player 200
+      curl_status /game/l4d2/api/status.json 200
       ;;
     deployment)
       bash -n "$release/deploy/server/deploy-my-server"

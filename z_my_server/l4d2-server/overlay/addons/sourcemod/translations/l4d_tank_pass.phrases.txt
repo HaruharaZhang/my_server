@@ -1,0 +1,107 @@
+"Phrases"
+{
+	"phrase1"
+	{
+		"en"	"Type !pass to pass the Tank."
+		"chi"	"输入!pass给克，输入!tankhud开启坦克面板。警告！开启坦克面板将无法给克"
+		"ru"	"Напишите !pass, чтобы передать Танка."
+		"hu"	"Írd be !pass hogy átad a Tankot."
+	}
+	"phrase2"
+	{
+		"en"	"The Tank can be passed before frustration."
+		"chi"	"坦克可以在收到攻击前移交控制权"
+		"ru"	"Танка можно передать только на первом контроле."
+		"hu"	"A Tank átadható frusztráció előtt."
+	}
+	"phrase3"	
+	{
+		"#format" "{1:N},{2:N}"
+		"en"	"{1} passed the Tank to {2}"
+		"chi"	"玩家 {1} 将坦克控制权交给了 {2}"
+		"ru"	"{1} передал Танка игроку {2}"
+		"hu"	"{1} átadta a Tankot {2}-nak"
+	}
+	"phrase4"
+	{
+		"en"	"Who will take the Tank?"
+		"chi"	"将坦克控制权移交至？"
+		"ru"	"Кому передать Танка?"
+		"hu"	"Ki veszi át a Tankot?"
+	}
+	"phrase5"
+	{
+		"en"	"Do you want to play the Tank?"
+		"chi"	"你想玩坦克嘛？"
+		"ru"	"Вы хотите сыграть Танком?"
+		"hu"	"Szeretnél Tankként játszani?"
+	}
+	"phrase6"
+	{
+		"#format" "{1:N}"
+		"en"	"{1} didn't agree to be the Tank."
+		"chi"	"玩家 {1} 不想成为坦克！"
+		"ru"	"{1} не согласился быть Танком."
+		"hu"	"{1} nem egyezett bele hogy Tank lehessen."
+	}
+	"phrase7"
+	{
+		"en"	"The Tank can't be passed right now."
+		"chi"	"正在移交坦克控制权..."
+		"ru"	"Передача Танка сейчас не доступна."
+		"hu"	"A Tank most még nem adható át."
+	}
+	"phrase8"
+	{
+		"en"	"The Tank can be passed when not on fire."
+		"chi"	"起火时无法移交坦克！"
+		"ru"	"Танка можно передать если он не горит."
+		"hu"	"A Tank átadható ha nincs felgyújtva."
+	}
+	"phrase9"	
+	{
+		"#format" "{1:N}"
+		"en"	"An admin has passed the Tank to {1}"
+		"chi"	"管理员将坦克控制权强制移交到 {1}"
+		"ru"	"Админ передал Танка игроку {1}"
+		"hu"	"Egy admin átadta a tankot {1}-nak"
+	}
+	"phrase10"
+	{
+		"en"	"Pass the Tank"
+		"chi"	"移交坦克控制权"
+		"ru"	"Передать контроль Танка"
+		"hu"	"Add át a Tankot"
+	}
+	"phrase11"
+	{
+		"en"	"The Tank can be passed when didn't take any damage."
+		"chi"	"坦克在收到伤害时无法移交！"
+		"ru"	"Танка можно передать если он не получил урона."
+		"hu"	"A Tank átadható ha nem szenved el sebzést."
+	}
+	"phrase12"
+	{
+		"en"	"Take the Tank Bot"
+		"chi"	"控制AI克"
+		"ru"	"Взять Танка бота под контроль"
+		"hu"	"Vedd át a Bot Tankot"
+	}
+	"phrase13"
+	{
+		"#format" "{1:d},{2:d}"
+		"en"	"The Tank pass limit reached [{1}/{2}]."
+		"chi"	"坦克到达移交次数上限惹！ [{1}/{2}]."
+		"ru"	"Достигнут лимит передачи Танка [{1}/{2}]."
+		"es"	"Se alcanzó el límite de pases del Tanque [{1}/{2}]."
+	}
+	"phrase14"
+	{
+		"#format" "{1:N},{2:N},{3:d},{4:d}"
+		"en"	"{1} passed the Tank to {2} [{3}/{4}]."
+		"chi"	"{1} 将坦克控制权交给 {2} [{3}/{4}]."
+		"ru"	"{1} передал Танка игроку {2} [{3}/{4}]."
+		"hu"	"{1} átadta a Tankot {2}-nak [{3}/{4}]."
+		"es"	"{1} pasó el Tanque a {2} [{3}/{4}]."
+	}
+}
