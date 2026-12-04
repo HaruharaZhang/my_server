@@ -52,6 +52,7 @@ registry = StreamRegistry(CFG["limits"]["subscriber_queue_size"])
 admission = Admission(CFG["limits"]["max_concurrent_streams"])
 active_relays = {}
 active_relays_lock = asyncio.Lock()
+background_tasks = set()
 passthrough_plan_cache = {}
 passthrough_plan_cache_lock = asyncio.Lock()
 PASSTHROUGH_PLAN_CACHE_SECONDS = 600
@@ -80,7 +81,21 @@ def _format_selector(quality_mode):
     return CFG["youtube"]["format_compat"]
 
 
-async def _record_started(video_id, quality_mode, client_key, plan=None):
+def _schedule_background(coro, label):
+    task = asyncio.create_task(coro)
+    background_tasks.add(task)
+
+    def _on_done(done_task):
+        background_tasks.discard(done_task)
+        if not done_task.cancelled():
+            exc = done_task.exception()
+            if exc is not None:
+                log.warning("后台任务 %s 失败: %r", label, exc)
+
+    task.add_done_callback(_on_done)
+
+
+async def _record_started_now(video_id, quality_mode, client_key, plan=None):
     plan = plan or {}
     changed, is_new = await catalog.record_play(
         CFG, video_id, plan.get("title", ""), plan.get("thumbnail", ""),
@@ -92,7 +107,7 @@ async def _record_started(video_id, quality_mode, client_key, plan=None):
         log.info("catalog 新增条目: %s", video_id)
 
 
-async def _record_pull_started(video_id, quality_mode, plan=None):
+async def _record_pull_started_now(video_id, quality_mode, plan=None):
     plan = plan or {}
     changed, is_new = await catalog.record_pull(
         CFG, video_id, plan.get("title", ""), plan.get("thumbnail", ""),
@@ -102,6 +117,28 @@ async def _record_pull_started(video_id, quality_mode, plan=None):
         render.render_and_publish(CFG, catalog.load_catalog(CFG["paths"]["catalog_path"]), log)
     if is_new:
         log.info("catalog 新增拉流条目: %s", video_id)
+
+
+async def _record_started(video_id, quality_mode, client_key, plan=None):
+    _schedule_background(
+        _record_started_now(video_id, quality_mode, client_key, plan),
+        f"record_play:{video_id}",
+    )
+
+
+async def _record_pull_started(video_id, quality_mode, plan=None):
+    _schedule_background(
+        _record_pull_started_now(video_id, quality_mode, plan),
+        f"record_pull:{video_id}",
+    )
+
+
+async def _record_passthrough_play(video_id, quality_mode, client_key, plan):
+    async def _run():
+        await _record_pull_started_now(video_id, quality_mode, plan)
+        await _record_started_now(video_id, quality_mode, client_key, plan)
+
+    _schedule_background(_run(), f"record_passthrough:{video_id}")
 
 
 async def _on_cache_complete(video_id, plan, final_path):
@@ -217,7 +254,7 @@ async def _direct_passthrough_response(request, plan, quality_mode):
 
     client = httpx.AsyncClient(
         proxy=CFG["network"]["proxy"],
-        timeout=httpx.Timeout(30.0, read=None),
+        timeout=httpx.Timeout(30.0, read=20.0),
         follow_redirects=True,
     )
     stream = client.stream("GET", plan["video_url"], headers=req_headers)
@@ -301,8 +338,7 @@ async def youtube_relay(request: Request):
     if cached_plan is not None:
         try:
             response = await _direct_passthrough_response(request, cached_plan, quality_mode)
-            await _record_pull_started(video_id, quality_mode, cached_plan)
-            await _record_started(video_id, quality_mode, client_ip, cached_plan)
+            await _record_passthrough_play(video_id, quality_mode, client_ip, cached_plan)
             return response
         except httpx.HTTPError as exc:
             await _clear_passthrough_plan(stream_key)
@@ -341,8 +377,7 @@ async def youtube_relay(request: Request):
             await _cache_passthrough_plan(stream_key, plan)
             try:
                 response = await _direct_passthrough_response(request, plan, quality_mode)
-                await _record_pull_started(video_id, quality_mode, plan)
-                await _record_started(video_id, quality_mode, client_ip, plan)
+                await _record_passthrough_play(video_id, quality_mode, client_ip, plan)
                 return response
             except httpx.HTTPError as exc:
                 await _clear_passthrough_plan(stream_key)

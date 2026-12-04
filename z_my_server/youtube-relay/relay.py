@@ -36,7 +36,7 @@ async def _stream_with_retry(url, headers, proxy, on_chunk, chunk_size, log, lab
         if bytes_received:
             req_headers["Range"] = f"bytes={bytes_received}-"
         try:
-            async with httpx.AsyncClient(proxy=proxy, timeout=httpx.Timeout(30.0, read=None), follow_redirects=True) as client:
+            async with httpx.AsyncClient(proxy=proxy, timeout=httpx.Timeout(30.0, read=20.0), follow_redirects=True) as client:
                 async with client.stream("GET", url, headers=req_headers) as resp:
                     resp.raise_for_status()
                     async for chunk in resp.aiter_bytes(chunk_size=chunk_size):

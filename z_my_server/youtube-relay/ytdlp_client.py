@@ -38,11 +38,15 @@ def resolve(video_url, proxy, format_selector, youtube_config):
         "noplaylist": True,
         "socket_timeout": youtube_config["socket_timeout_seconds"],
     }
+    youtube_args = {
+        "skip": ["hls", "translated_subs"],
+    }
     player_client = youtube_config.get("player_client")
     if player_client:
-        ydl_opts["extractor_args"] = {
-            "youtube": {"player_client": [player_client]},
-        }
+        youtube_args["player_client"] = [player_client]
+    ydl_opts["extractor_args"] = {
+        "youtube": youtube_args,
+    }
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(video_url, download=False)
