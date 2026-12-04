@@ -29,9 +29,6 @@ def resolve(video_url, proxy, format_selector, youtube_config):
     ydl_opts = {
         "proxy": proxy,
         "format": format_selector,
-        "extractor_args": {
-            "youtube": {"player_client": [youtube_config["player_client"]]},
-        },
         "js_runtimes": {
             "node": {"path": youtube_config["node_runtime_path"]},
         },
@@ -41,6 +38,11 @@ def resolve(video_url, proxy, format_selector, youtube_config):
         "noplaylist": True,
         "socket_timeout": youtube_config["socket_timeout_seconds"],
     }
+    player_client = youtube_config.get("player_client")
+    if player_client:
+        ydl_opts["extractor_args"] = {
+            "youtube": {"player_client": [player_client]},
+        }
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(video_url, download=False)

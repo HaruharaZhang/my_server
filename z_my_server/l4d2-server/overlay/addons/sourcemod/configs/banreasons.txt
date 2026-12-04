@@ -1,0 +1,16 @@
+"banreasons"
+{
+	"Abusive"			"Abusive"
+	"Racism"			"恶意嘴臭"
+	"General cheating/exploits"	"外挂"
+	"Wallhack"			"透视外挂"
+	"Aimbot"			"自瞄外挂"
+	"Speedhacking"			"加速外挂"
+	"Mic spamming"			"长时间无意义开麦"
+	"Admin disrespect"		"Admin disrespect"
+	"Camping"			"Camping"
+	"Team killing"			"恶意黑枪"
+	"Unacceptable Spray"		"Unacceptable Spray"
+	"Breaking Server Rules"		"违反服务器规则"
+	"Other"				"Other"
+}

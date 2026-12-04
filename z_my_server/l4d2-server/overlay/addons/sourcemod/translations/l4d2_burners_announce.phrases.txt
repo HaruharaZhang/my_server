@@ -1,0 +1,29 @@
+"Phrases"
+{
+	"ThrownMolotov"
+	{
+	
+		"#format"	"{1:s}"
+		"en"		"{1} has thrown a molotov!"
+		"chi"		" {1} 丢出燃烧弹"
+
+	}
+	
+	"BurnedGascan"
+	{
+	
+		"#format"	"{1:s}"
+		"en"		"{1} has burned a gascan!"
+		"chi"		" {1} 打爆了油箱"
+
+	}
+	
+	"BurnedGascanAsSpitter"
+	{
+	
+		"#format"	"{1:s}"
+		"en"		"{1} has burned a gascan playing spitter!"
+		"chi"		" {1} 使用口水点燃了生还者的油桶"
+
+	}
+}

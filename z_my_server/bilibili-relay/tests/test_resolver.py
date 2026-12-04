@@ -31,6 +31,7 @@ def _client_returning(payloads):
     return client, context
 
 
+SPI_OK = {"code": 0, "data": {"b_3": "TEST-BUVID3", "b_4": "TEST-BUVID4"}}
 VIEW_OK = {"code": 0, "data": {
     "cid": 42, "title": "标题", "pic": "http://i1.hdslb.com/bfs/archive/a.jpg",
     "duration": 100, "videos": 2,
@@ -42,8 +43,11 @@ PLAYURL_OK = {"code": 0, "data": {"durl": [{
 
 
 class ResolverTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        resolver.clear_buvid_cache()
+
     async def test_happy_path_normalizes_thumbnail_and_uses_direct_client(self):
-        client, context = _client_returning([VIEW_OK, PLAYURL_OK])
+        client, context = _client_returning([SPI_OK, VIEW_OK, PLAYURL_OK])
         with patch.object(resolver.httpx, "AsyncClient", return_value=context) as ctor:
             plan = await resolver.resolve("BV1X57q6uESc", 1, CFG, LOG)
         self.assertEqual(plan["video_url"], "https://cn-x.bilivideo.com/a.mp4")
@@ -54,32 +58,35 @@ class ResolverTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(plan["headers"]["Referer"], "https://www.bilibili.com")
         self.assertFalse(ctor.call_args.kwargs["trust_env"])
         self.assertNotIn("proxy", ctor.call_args.kwargs)
-        playurl_params = client.get.call_args_list[1].kwargs["params"]
+        view_cookies = client.get.call_args_list[1].kwargs["cookies"]
+        self.assertEqual(view_cookies, {"buvid3": "TEST-BUVID3", "buvid4": "TEST-BUVID4"})
+        playurl_params = client.get.call_args_list[2].kwargs["params"]
         self.assertEqual((playurl_params["qn"], playurl_params["fnval"], playurl_params["platform"]),
                          (64, 1, "html5"))
 
     async def test_multi_part_selects_page_cid(self):
-        _, context = _client_returning([VIEW_OK, PLAYURL_OK])
+        _, context = _client_returning([SPI_OK, VIEW_OK, PLAYURL_OK])
         with patch.object(resolver.httpx, "AsyncClient", return_value=context):
             plan = await resolver.resolve("BV1X57q6uESc", 2, CFG, LOG)
         self.assertEqual(plan["cid"], 43)
         self.assertEqual(plan["duration"], 50)
 
     async def test_page_out_of_range(self):
-        _, context = _client_returning([VIEW_OK])
+        _, context = _client_returning([SPI_OK, VIEW_OK])
         with patch.object(resolver.httpx, "AsyncClient", return_value=context):
             with self.assertRaises(resolver.BadPageError):
                 await resolver.resolve("BV1X57q6uESc", 3, CFG, LOG)
 
     async def test_view_error_code(self):
-        _, context = _client_returning([{"code": -404, "message": "啥都木有"}])
+        _, context = _client_returning([SPI_OK, {"code": -404, "message": "啥都木有"}])
         with patch.object(resolver.httpx, "AsyncClient", return_value=context):
             with self.assertRaises(resolver.ResolveError):
                 await resolver.resolve("BV1X57q6uESc", 1, CFG, LOG)
 
     async def test_playurl_error_and_empty_durl(self):
         for playurl in ({"code": -10403}, {"code": 0, "data": {"durl": []}}):
-            _, context = _client_returning([VIEW_OK, playurl])
+            resolver.clear_buvid_cache()
+            _, context = _client_returning([SPI_OK, VIEW_OK, playurl])
             with patch.object(resolver.httpx, "AsyncClient", return_value=context):
                 with self.assertRaises(resolver.ResolveError):
                     await resolver.resolve("BV1X57q6uESc", 1, CFG, LOG)
@@ -111,7 +118,7 @@ class ResolverTests(unittest.IsolatedAsyncioTestCase):
             context = AsyncMock()
             context.__aenter__.return_value = client
             contexts.append(context)
-        _, success = _client_returning([VIEW_OK, PLAYURL_OK])
+        _, success = _client_returning([SPI_OK, VIEW_OK, PLAYURL_OK])
         contexts.append(success)
 
         with patch.object(resolver.httpx, "AsyncClient", side_effect=contexts) as ctor, \
@@ -125,14 +132,14 @@ class ResolverTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_retryable_http_status_and_nonretryable_status(self):
         retry_request = resolver.httpx.Request("GET", resolver.VIEW_API)
-        retry_response = resolver.httpx.Response(429, request=retry_request)
+        retry_response = resolver.httpx.Response(412, request=retry_request)
         retry_error = resolver.httpx.HTTPStatusError(
-            "limited", request=retry_request, response=retry_response)
+            "precondition", request=retry_request, response=retry_response)
         retry_client = AsyncMock()
-        retry_client.get.side_effect = retry_error
+        retry_client.get.side_effect = [_response(SPI_OK), retry_error]
         retry_context = AsyncMock()
         retry_context.__aenter__.return_value = retry_client
-        _, success = _client_returning([VIEW_OK, PLAYURL_OK])
+        _, success = _client_returning([SPI_OK, VIEW_OK, PLAYURL_OK])
 
         with patch.object(
                 resolver.httpx, "AsyncClient",
@@ -142,12 +149,13 @@ class ResolverTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(plan["cid"], 42)
         sleep.assert_awaited_once_with(0.2)
 
+        resolver.clear_buvid_cache()
         bad_request = resolver.httpx.Request("GET", resolver.VIEW_API)
         bad_response = resolver.httpx.Response(404, request=bad_request)
         bad_error = resolver.httpx.HTTPStatusError(
             "missing", request=bad_request, response=bad_response)
         bad_client = AsyncMock()
-        bad_client.get.side_effect = bad_error
+        bad_client.get.side_effect = [_response(SPI_OK), bad_error]
         bad_context = AsyncMock()
         bad_context.__aenter__.return_value = bad_client
         with patch.object(resolver.httpx, "AsyncClient", return_value=bad_context), \

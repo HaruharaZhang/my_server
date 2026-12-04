@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>东云研究所-记分板</title>
+  <link rel="icon" type="image/png" href="assets/air-duct-icon.png">
+  <link rel="apple-touch-icon" href="assets/air-duct-icon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg:      #080b10;
+      --panel:   rgba(18, 24, 33, 0.88);
+      --panel-2: rgba(24, 31, 42, 0.82);
+      --line:    rgba(255, 255, 255, 0.11);
+      --text:    #edf2f7;
+      --muted:   #9aa8b7;
+      --green:   #3ee07f;
+      --red:     #ff5e6c;
+      --yellow:  #ffd166;
+      --blue:    #71b7ff;
+      --shadow:  0 18px 45px rgba(0, 0, 0, 0.34);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(62, 224, 127, 0.16), transparent 28rem),
+        radial-gradient(circle at 90% 0%,  rgba(113, 183, 255, 0.16), transparent 32rem),
+        var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: linear-gradient(to bottom, rgba(0,0,0,0.88), transparent 78%);
+      animation: drift 18s linear infinite;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      width: 44vw; height: 44vw;
+      min-width: 380px; min-height: 380px;
+      left: 52vw; top: 28vh;
+      pointer-events: none;
+      background: conic-gradient(from 90deg, transparent, rgba(62,224,127,0.11), transparent, rgba(113,183,255,0.10), transparent);
+      filter: blur(32px);
+      opacity: 0.65;
+      animation: sweep 24s ease-in-out infinite alternate;
+    }
+    @keyframes drift { from { transform: translate3d(0,0,0); } to { transform: translate3d(46px,46px,0); } }
+    @keyframes sweep { from { transform: translate3d(-4vw,-2vh,0) rotate(0deg); } to { transform: translate3d(3vw,5vh,0) rotate(28deg); } }
+
+    .page {
+      position: relative; z-index: 1;
+      width: min(1440px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 80px;
+    }
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px; align-items: end;
+      padding: 16px 0 22px;
+    }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(28px, 4vw, 52px); line-height: 1; font-weight: 800; }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 10px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 160ms;
+    }
+    .back-link:hover { color: var(--text); }
+
+    /* Mode tabs */
+    .tabs {
+      display: flex; gap: 8px; flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tab {
+      padding: 7px 18px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: rgba(255,255,255,0.04);
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 160ms, color 160ms, border-color 160ms;
+    }
+    .tab:hover { background: rgba(255,255,255,0.08); color: var(--text); }
+    .tab.active {
+      background: rgba(113,183,255,0.14);
+      color: var(--blue);
+      border-color: rgba(113,183,255,0.35);
+    }
+
+    /* Card */
+    .card {
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      backdrop-filter: blur(14px);
+    }
+    .card h2 { font-size: 15px; text-transform: uppercase; color: #d9e4ef; margin-bottom: 14px; }
+
+    /* Scoreboard table */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      min-width: 1100px;
+      border-collapse: collapse;
+      table-layout: auto;
+    }
+    th, td {
+      padding: 10px 10px;
+      text-align: right;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    th {
+      color: var(--muted);
+      font-size: 11px;
+      text-transform: uppercase;
+      background: rgba(255,255,255,0.04);
+      user-select: none;
+    }
+    th.sortable { cursor: pointer; }
+    th.sortable:hover { color: var(--text); }
+    th.sort-asc  { color: var(--blue); }
+    th.sort-desc { color: var(--blue); }
+    th.name-col { text-align: center; }
+    td.name-col { text-align: left; font-weight: 650; max-width: 180px; overflow: hidden; text-overflow: ellipsis; }
+    td.rank-col { color: var(--muted); font-size: 12px; width: 40px; }
+    tr:last-child td { border-bottom: 0; }
+    tr:hover td { background: rgba(255,255,255,0.025); }
+
+    /* Empty / error states */
+    .empty {
+      padding: 32px;
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+    }
+    .empty-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .empty-sub   { font-size: 13px; }
+
+    /* Timer badge (inline in header) */
+    .timer-badge {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 14px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+    .timer-countdown {
+      font-weight: 700;
+      color: var(--blue);
+      min-width: 32px;
+      text-align: right;
+    }
+
+    @media (max-width: 980px) {
+      header { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 620px) {
+      .page { width: calc(100% - 20px); padding-top: 16px; }
+      .card { padding: 14px; }
+      th, td { padding: 9px 7px; }
+    }
+    .site-footer {
+      text-align: center;
+      padding: 28px 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+      position: relative;
+      z-index: 1;
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div>
+        <a href="./" class="back-link">← 返回状态页</a>
+        <h1>东云研究所-记分板</h1>
+      </div>
+      <div class="timer-badge">
+        <span id="lastRefreshLabel">刷新中</span>
+        <span class="timer-countdown" id="countdown">—</span>
+      </div>
+    </header>
+
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-mode="all">全部</button>
+      <button class="tab" data-mode="coop">合作</button>
+      <button class="tab" data-mode="versus">对抗</button>
+      <button class="tab" data-mode="survival">生存</button>
+      <button class="tab" data-mode="scavenge">乱斗</button>
+    </div>
+
+    <div class="card">
+      <h2 id="boardTitle">排行榜 — 全部模式</h2>
+      <div class="table-wrap" id="boardWrap">
+        <div class="empty">
+          <div class="empty-title">加载中…</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 东云研究所 &nbsp;·&nbsp; All rights reserved.</p>
+  </footer>
+
+  <script>
+    // ─── Config ────────────────────────────────────────────────────────────────
+    const REFRESH_INTERVAL = 60; // seconds — change here to reconfigure
+
+    // ─── State ─────────────────────────────────────────────────────────────────
+    let g_mode       = 'all';
+    let g_data       = [];
+    let g_sortCol    = 'playtime_seconds';
+    let g_sortDir    = -1;   // -1 = DESC, 1 = ASC
+    let g_countdown  = REFRESH_INTERVAL;
+
+    // ─── Columns definition ────────────────────────────────────────────────────
+    const COLUMNS = [
+      { key: '#',                 label: '#',       sortable: false, fmt: null },
+      { key: 'name',              label: '玩家',    sortable: true,  fmt: 'name' },
+      { key: 'playtime_seconds',  label: '时长',    sortable: true,  fmt: 'time' },
+      { key: 'common_kills',      label: '普通击杀', sortable: true, fmt: 'num' },
+      { key: 'si_kills',          label: '特感击杀', sortable: true, fmt: 'num' },
+      { key: 'witch_damage',      label: 'witch伤害', sortable: true, fmt: 'num' },
+      { key: 'tank_damage',       label: '对坦克造成的伤害', sortable: true, fmt: 'num' },
+      { key: 'witch_kills',       label: 'witch 击杀', sortable: true, fmt: 'num' },
+      { key: 'survivor_deaths',   label: '死亡',    sortable: true,  fmt: 'num' },
+      { key: 'survivor_incaps',   label: '倒地',    sortable: true,  fmt: 'num' },
+      { key: 'si_direct_kills',   label: '特感秒杀玩家', sortable: true, fmt: 'num' },
+      { key: 'si_incaps',         label: '特感击倒玩家', sortable: true, fmt: 'num' },
+      { key: 'si_damage',         label: '特感分数',      sortable: true, fmt: 'num' },
+      { key: 'revives',           label: '扶起队友',      sortable: true, fmt: 'num' },
+      { key: 'tank_as_damage',    label: '扮演坦克输出',  sortable: true, fmt: 'num' },
+      { key: 'tank_rock_hits',    label: '石头命中',      sortable: true, fmt: 'num' },
+      { key: 'rounds_played',     label: '游戏场次',      sortable: true, fmt: 'num' },
+    ];
+
+    const MODE_LABELS = { all: '全部模式', coop: '合作模式', versus: '对抗模式', survival: '生存模式', scavenge: '乱斗模式' };
+
+    // ─── Formatters ────────────────────────────────────────────────────────────
+    function fmtTime(s) {
+      s = Math.max(0, s || 0);
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      if (d) return `${d}d ${h}h ${m}m`;
+      if (h) return `${h}h ${m}m`;
+      return `${m}m`;
+    }
+    function fmtNum(n) {
+      return (n == null ? 0 : n).toLocaleString();
+    }
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    // ─── Render ────────────────────────────────────────────────────────────────
+    function renderTable() {
+      const wrap = document.getElementById('boardWrap');
+
+      if (!g_data.length) {
+        wrap.innerHTML = `<div class="empty"><div class="empty-title">暂无记录</div><div class="empty-sub">等待游戏数据写入 — 需要玩家进入服务器后才会产生数据</div></div>`;
+        return;
+      }
+
+      const sorted = [...g_data].sort((a, b) => {
+        const va = g_sortCol === 'name' ? String(a[g_sortCol] ?? '') : (a[g_sortCol] ?? 0);
+        const vb = g_sortCol === 'name' ? String(b[g_sortCol] ?? '') : (b[g_sortCol] ?? 0);
+        if (typeof va === 'string') return va.localeCompare(vb) * g_sortDir;
+        return (va - vb) * g_sortDir;
+      });
+
+      const sortIcon = (col) => {
+        if (col.key !== g_sortCol) return '';
+        return g_sortDir === -1 ? ' ▼' : ' ▲';
+      };
+
+      const thead = COLUMNS.map(col => {
+        const isActive = col.key === g_sortCol;
+        let cls = col.sortable
+          ? `sortable${isActive ? (g_sortDir === -1 ? ' sort-desc' : ' sort-asc') : ''}`
+          : '';
+        if (col.key === 'name') cls = (cls ? cls + ' ' : '') + 'name-col';
+        const onclick = col.sortable ? `onclick="setSort('${col.key}')"` : '';
+        return `<th class="${cls}" ${onclick}>${esc(col.label)}${sortIcon(col)}</th>`;
+      }).join('');
+
+      const tbody = sorted.map((row, idx) => {
+        const cells = COLUMNS.map(col => {
+          if (col.key === '#') return `<td class="rank-col">${idx + 1}</td>`;
+          if (col.key === 'name') return `<td class="name-col" title="${esc(row.name)}">${esc(row.name ?? '-')}</td>`;
+          const val = row[col.key];
+          let display = '-';
+          if (col.fmt === 'time') display = fmtTime(val);
+          else if (col.fmt === 'num') display = fmtNum(val);
+          return `<td>${display}</td>`;
+        }).join('');
+        return `<tr>${cells}</tr>`;
+      }).join('');
+
+      wrap.innerHTML = `<table><thead><tr>${thead}</tr></thead><tbody>${tbody}</tbody></table>`;
+    }
+
+    function setSort(colKey) {
+      if (g_sortCol === colKey) {
+        g_sortDir *= -1;
+      } else {
+        g_sortCol = colKey;
+        g_sortDir = colKey === 'name' ? 1 : -1;
+      }
+      renderTable();
+    }
+
+    // ─── Data fetch ────────────────────────────────────────────────────────────
+    async function refresh() {
+      try {
+        const res  = await fetch(`api/scoreboard.json?mode=${g_mode}`, { cache: 'no-store' });
+        const data = await res.json();
+
+        if (data.error && data.error === 'no_data') {
+          g_data = [];
+        } else if (data.error) {
+          showError(data.error);
+          return;
+        } else {
+          g_data = data.players || [];
+        }
+
+        document.getElementById('boardTitle').textContent = `排行榜 — ${MODE_LABELS[g_mode] || g_mode}`;
+        renderTable();
+
+        const now = new Date();
+        document.getElementById('lastRefreshLabel').textContent =
+          `刷新于 ${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}`;
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    function showError(msg) {
+      document.getElementById('boardWrap').innerHTML =
+        `<div class="empty"><div class="empty-title">加载失败</div><div class="empty-sub">${esc(msg)}</div></div>`;
+    }
+
+    // ─── Mode tabs ─────────────────────────────────────────────────────────────
+    document.getElementById('tabs').addEventListener('click', e => {
+      const btn = e.target.closest('.tab');
+      if (!btn) return;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      g_mode = btn.dataset.mode;
+      g_countdown = REFRESH_INTERVAL;
+      refresh();
+    });
+
+    // ─── Countdown timer ───────────────────────────────────────────────────────
+    function tickTimer() {
+      document.getElementById('countdown').textContent = `${g_countdown}s`;
+      if (--g_countdown < 0) {
+        g_countdown = REFRESH_INTERVAL;
+        refresh();
+      }
+    }
+
+    // ─── Init ──────────────────────────────────────────────────────────────────
+    refresh();
+    setInterval(tickTimer, 1000);
+  </script>
+</body>
+</html>

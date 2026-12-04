@@ -6,14 +6,19 @@
 """
 
 import asyncio
+import time
 import urllib.parse
 
 import httpx
 
 VIEW_API = "https://api.bilibili.com/x/web-interface/view"
 PLAYURL_API = "https://api.bilibili.com/x/player/playurl"
+SPI_API = "https://api.bilibili.com/x/frontend/finger/spi"
+BUVID_TTL_SECONDS = 6 * 3600
 RETRY_DELAYS = (0.2, 0.4, 0.8, 1.2, 1.8)
-RETRYABLE_STATUS_CODES = {408, 425, 429}
+RETRYABLE_STATUS_CODES = {408, 412, 425, 429}
+
+_buvid_cache = {"buvid3": "", "buvid4": "", "expires_at": 0.0}
 
 
 class ResolveError(Exception):
@@ -47,12 +52,36 @@ def _retryable_http_error(exc):
     return isinstance(exc, httpx.RequestError)
 
 
+def clear_buvid_cache():
+    _buvid_cache["buvid3"] = ""
+    _buvid_cache["buvid4"] = ""
+    _buvid_cache["expires_at"] = 0.0
+
+
+async def _get_buvid_cookies(client, headers):
+    now = time.monotonic()
+    if _buvid_cache["buvid3"] and now < _buvid_cache["expires_at"]:
+        return {"buvid3": _buvid_cache["buvid3"], "buvid4": _buvid_cache["buvid4"]}
+    spi = await _get_json(client, SPI_API, None, headers)
+    data = spi.get("data") or {}
+    buvid3 = str(data.get("b_3") or "").strip()
+    buvid4 = str(data.get("b_4") or "").strip()
+    if not buvid3:
+        raise ResolveError("spi 接口缺少 b_3")
+    _buvid_cache["buvid3"] = buvid3
+    _buvid_cache["buvid4"] = buvid4
+    _buvid_cache["expires_at"] = now + BUVID_TTL_SECONDS
+    return {"buvid3": buvid3, "buvid4": buvid4}
+
+
 async def resolve(bvid, page, cfg, log):
-    """解析一条视频；网络类瞬时故障最多额外重试五次。"""
+    """解析一条视频；网络类瞬时故障及 412 风控最多额外重试五次。"""
     for attempt in range(len(RETRY_DELAYS) + 1):
         try:
             return await _resolve_once(bvid, page, cfg)
         except (httpx.HTTPError, ValueError) as exc:
+            if isinstance(exc, httpx.HTTPStatusError) and exc.response.status_code == 412:
+                clear_buvid_cache()
             retryable = isinstance(exc, ValueError) or _retryable_http_error(exc)
             if not retryable or attempt >= len(RETRY_DELAYS):
                 raise ResolveError(f"B 站接口请求失败: {type(exc).__name__}") from exc
@@ -70,8 +99,14 @@ async def _resolve_once(bvid, page, cfg):
         "User-Agent": cfg["bilibili"]["user_agent"],
         "Referer": cfg["bilibili"]["referer"],
     }
+    api_headers = {
+        **headers,
+        "Accept": "application/json, text/plain, */*",
+        "Accept-Language": "zh-CN,zh;q=0.9",
+    }
     async with direct_client(15.0, connect_retries=0) as client:
-        view = await _get_json(client, VIEW_API, {"bvid": bvid}, headers)
+        cookies = await _get_buvid_cookies(client, api_headers)
+        view = await _get_json(client, VIEW_API, {"bvid": bvid}, api_headers, cookies=cookies)
         if view.get("code") != 0:
             raise ResolveError(f"view 接口 code={view.get('code')}")
         data = view.get("data") or {}
@@ -95,7 +130,7 @@ async def _resolve_once(bvid, page, cfg):
             "fnval": 1,
             "platform": "html5",
             "high_quality": 1,
-        }, headers)
+        }, api_headers, cookies=cookies)
         if playurl.get("code") != 0:
             raise ResolveError(f"playurl 接口 code={playurl.get('code')}")
         durl = (playurl.get("data") or {}).get("durl") or []
@@ -148,7 +183,10 @@ async def expand_short_link(link, cfg, log):
     return url if host in allowed_hosts else ""
 
 
-async def _get_json(client, url, params, headers):
-    resp = await client.get(url, params=params, headers=headers)
+async def _get_json(client, url, params, headers, cookies=None):
+    kwargs = {"params": params, "headers": headers}
+    if cookies:
+        kwargs["cookies"] = cookies
+    resp = await client.get(url, **kwargs)
     resp.raise_for_status()
     return resp.json()

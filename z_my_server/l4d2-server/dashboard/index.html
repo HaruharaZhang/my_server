@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>东云研究所</title>
+  <link rel="icon" type="image/png" href="assets/air-duct-icon.png">
+  <link rel="apple-touch-icon" href="assets/air-duct-icon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080b10;
+      --panel: rgba(18, 24, 33, 0.88);
+      --panel-2: rgba(24, 31, 42, 0.82);
+      --line: rgba(255, 255, 255, 0.11);
+      --text: #edf2f7;
+      --muted: #9aa8b7;
+      --green: #3ee07f;
+      --red: #ff5e6c;
+      --yellow: #ffd166;
+      --blue: #71b7ff;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.34);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      letter-spacing: 0;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(62, 224, 127, 0.16), transparent 28rem),
+        radial-gradient(circle at 90% 0%, rgba(113, 183, 255, 0.16), transparent 32rem),
+        var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      background-size: 46px 46px;
+      mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.88), transparent 78%);
+      animation: drift 18s linear infinite;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      width: 44vw;
+      height: 44vw;
+      min-width: 380px;
+      min-height: 380px;
+      left: 52vw;
+      top: 28vh;
+      pointer-events: none;
+      background: conic-gradient(from 90deg, transparent, rgba(62, 224, 127, 0.11), transparent, rgba(113, 183, 255, 0.10), transparent);
+      filter: blur(32px);
+      opacity: 0.65;
+      animation: sweep 24s ease-in-out infinite alternate;
+    }
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0); }
+      to { transform: translate3d(46px, 46px, 0); }
+    }
+    @keyframes sweep {
+      from { transform: translate3d(-4vw, -2vh, 0) rotate(0deg); }
+      to { transform: translate3d(3vw, 5vh, 0) rotate(28deg); }
+    }
+    .page {
+      position: relative;
+      z-index: 1;
+      width: min(1440px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 42px;
+    }
+    header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: end;
+      padding: 16px 0 22px;
+    }
+    h1, h2, p { margin: 0; }
+    h1 {
+      font-size: clamp(30px, 4vw, 58px);
+      line-height: 1;
+      font-weight: 800;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: clamp(42px, 6vw, 72px);
+      height: clamp(42px, 6vw, 72px);
+      flex: 0 0 auto;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      object-fit: cover;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+    }
+    .brand-copy {
+      min-width: 0;
+    }
+    .subtitle {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .refresh {
+      text-align: right;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 16px;
+    }
+    .card {
+      grid-column: span 4;
+      background: linear-gradient(180deg, rgba(18,24,33,0.97), rgba(22,29,40,0.97));
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      min-width: 0;
+    }
+    .wide { grid-column: span 8; }
+    .full { grid-column: 1 / -1; }
+    .card h2 {
+      font-size: 15px;
+      text-transform: uppercase;
+      color: #d9e4ef;
+      margin-bottom: 14px;
+    }
+    .overview {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) repeat(3, minmax(120px, 1fr));
+      gap: 14px;
+      align-items: stretch;
+    }
+    .tile {
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.045);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 92px;
+    }
+    .label {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .value {
+      font-size: 24px;
+      line-height: 1.14;
+      font-weight: 760;
+      overflow-wrap: anywhere;
+    }
+    .small { font-size: 14px; color: var(--muted); margin-top: 7px; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      color: var(--green);
+    }
+    .status::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 18px currentColor;
+    }
+    .offline { color: var(--red); }
+    .warn { color: var(--yellow); }
+    dl {
+      display: grid;
+      grid-template-columns: minmax(110px, 0.6fr) minmax(0, 1fr);
+      gap: 11px 14px;
+      margin: 0;
+    }
+    dt { color: var(--muted); font-size: 13px; }
+    dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-weight: 650; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      overflow: hidden;
+      border-radius: 8px;
+    }
+    th, td {
+      padding: 11px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+      overflow-wrap: anywhere;
+      font-size: 14px;
+    }
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.04);
+    }
+    tr:last-child td { border-bottom: 0; }
+    details {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.035);
+      overflow: hidden;
+    }
+    summary {
+      cursor: pointer;
+      padding: 14px 16px;
+      font-weight: 780;
+      list-style-position: inside;
+    }
+    .details-body { padding: 0 16px 16px; }
+    .metric-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .meter {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .bar {
+      height: 100%;
+      width: 0%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--green), var(--blue));
+      transition: width 240ms ease;
+    }
+    .empty {
+      color: var(--muted);
+      padding: 14px;
+      border: 1px dashed var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .nav-link {
+      display: inline-block;
+      margin-top: 10px;
+      margin-left: 8px;
+      padding: 6px 14px;
+      color: var(--blue);
+      text-decoration: none;
+      border: 1px solid rgba(113, 183, 255, 0.3);
+      border-radius: 6px;
+      font-size: 13px;
+      background: rgba(113, 183, 255, 0.07);
+      transition: background 160ms;
+    }
+    .nav-link:hover { background: rgba(113, 183, 255, 0.15); }
+    .log-btn {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 6px 14px;
+      color: var(--yellow);
+      text-decoration: none;
+      border: 1px solid rgba(255, 209, 102, 0.3);
+      border-radius: 6px;
+      font-size: 13px;
+      background: rgba(255, 209, 102, 0.07);
+      transition: background 160ms;
+      cursor: pointer;
+    }
+    .log-btn:hover { background: rgba(255, 209, 102, 0.15); }
+    .section-subhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .section-subhead h3 {
+      margin: 0;
+      color: #d9e4ef;
+      font-size: 14px;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+    .log-preview {
+      margin: 12px 0 0;
+      padding: 0;
+      list-style: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.025);
+    }
+    .log-preview li {
+      display: grid;
+      grid-template-columns: 170px 76px minmax(0, 1fr);
+      gap: 12px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--line);
+      font-size: 13px;
+      line-height: 1.35;
+    }
+    .log-preview li:first-child { border-top: 0; }
+    .log-preview-time, .log-preview-level { white-space: nowrap; }
+    .log-preview-time { color: var(--muted); }
+    .log-preview-level {
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .log-preview-message {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(8, 11, 16, 0.78);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal-panel {
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      width: min(900px, 100%);
+      max-height: 80vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--line);
+      font-weight: 700;
+      font-size: 14px;
+      text-transform: uppercase;
+      color: #d9e4ef;
+      flex-shrink: 0;
+    }
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 18px;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+      line-height: 1;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal-body {
+      overflow-y: auto;
+      padding: 16px 20px;
+      flex: 1;
+    }
+    .modal-body table { table-layout: auto; }
+    .modal-body th:nth-child(1), .modal-body td:nth-child(1) { white-space: nowrap; }
+    .modal-body th:nth-child(2), .modal-body td:nth-child(2) { white-space: nowrap; }
+    .site-footer {
+      text-align: center;
+      padding: 28px 0 18px;
+      color: var(--muted);
+      font-size: 13px;
+      position: relative;
+      z-index: 1;
+    }
+    @media (max-width: 980px) {
+      header { grid-template-columns: 1fr; }
+      .refresh { text-align: left; }
+      .card, .wide { grid-column: 1 / -1; }
+      .overview, .metric-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 620px) {
+      .page { width: min(100% - 20px, 1440px); padding-top: 16px; }
+      .brand { align-items: flex-start; gap: 10px; }
+      .overview, .metric-row, dl { grid-template-columns: 1fr; }
+      .card { padding: 14px; }
+      th, td { font-size: 13px; padding: 10px 8px; }
+      .section-subhead { align-items: flex-start; flex-direction: column; }
+      .log-preview li { grid-template-columns: 1fr; gap: 4px; }
+      .log-preview-message { white-space: normal; }
+    }
+    .chart-wrap {
+      height: 130px;
+      position: relative;
+    }
+    .chart-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .chart-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    @media (max-width: 980px) {
+      .chart-grid-2, .chart-grid-4 { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 620px) {
+      .chart-grid-2, .chart-grid-4 { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <div class="brand">
+        <img class="brand-icon" src="assets/air-duct-icon.png" alt="" width="256" height="256" decoding="async">
+        <div class="brand-copy">
+          <h1 id="serverName">L4D2 Server</h1>
+          <p class="subtitle">我们所经历的每个平凡的日常，也许就是连续发生的奇迹。</p>
+        </div>
+      </div>
+      <div class="refresh">
+        <div>Last refresh: <span id="lastRefresh">-</span></div>
+        <div>Auto refresh: 10s</div>
+        <a href="scoreboard" class="nav-link">记分板 →</a>
+        <a href="player" class="nav-link">玩家日志 →</a>
+      </div>
+    </header>
+
+    <section class="grid">
+      <article class="card full">
+        <h2>Overview</h2>
+        <div class="overview">
+          <div class="tile">
+            <div class="label">Status</div>
+            <div id="onlineStatus" class="value status offline">Offline</div>
+            <div id="queryState" class="small">Waiting for data</div>
+          </div>
+          <div class="tile">
+            <div class="label">Map</div>
+            <div id="currentMap" class="value">-</div>
+          </div>
+          <div class="tile">
+            <div class="label">ONLINE PLAYER(S)</div>
+            <div id="playerCount" class="value">-</div>
+          </div>
+          <div class="tile">
+            <div class="label">Service</div>
+            <div id="serviceState" class="value">-</div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card">
+        <h2>Game</h2>
+        <dl id="gameInfo"></dl>
+      </article>
+
+      <article class="card wide">
+        <h2>Players</h2>
+        <div id="players"></div>
+      </article>
+
+      <article class="card">
+        <h2>Runtime</h2>
+        <dl id="runtimeInfo"></dl>
+      </article>
+
+      <article class="card wide">
+        <h2>Resources</h2>
+        <div class="chart-grid-2">
+          <div>
+            <div class="label">CPU USAGE (%)</div>
+            <div class="chart-wrap"><canvas id="cpuChart"></canvas></div>
+          </div>
+          <div>
+            <div class="label">Memory Usage (%)</div>
+            <div class="chart-wrap"><canvas id="memChart"></canvas></div>
+          </div>
+        </div>
+        <dl id="resourceInfo" style="margin-top:16px; max-width:420px"></dl>
+      </article>
+
+      <article class="card full">
+        <h2>Network</h2>
+        <div class="chart-grid-4">
+          <div>
+            <div class="label">RX Packets (pkts/s)</div>
+            <div class="chart-wrap"><canvas id="rxPktChart"></canvas></div>
+          </div>
+          <div>
+            <div class="label">TX Packets (pkts/s)</div>
+            <div class="chart-wrap"><canvas id="txPktChart"></canvas></div>
+          </div>
+          <div>
+            <div class="label">Download Rate (KB/s)</div>
+            <div class="chart-wrap"><canvas id="dlChart"></canvas></div>
+          </div>
+          <div>
+            <div class="label">Upload Rate (KB/s)</div>
+            <div class="chart-wrap"><canvas id="ulChart"></canvas></div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card full">
+        <h2>Bans</h2>
+        <details id="banDetails">
+          <summary id="banSummary">Banned players (0)</summary>
+          <div class="details-body" id="bans"></div>
+        </details>
+      </article>
+
+      <article class="card full">
+        <div class="section-subhead">
+          <h3>Error logs</h3>
+          <button class="log-btn" onclick="openLogModal()">查看全部日志</button>
+        </div>
+        <div id="logPreview">
+          <div class="empty">加载中…</div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="logModal" onclick="if(event.target===this)closeLogModal()">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <span>服务器日志 — Warning / Error</span>
+        <button class="modal-close" onclick="closeLogModal()">✕</button>
+      </div>
+      <div class="modal-body" id="logTableWrap">
+        <div class="empty">加载中…</div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <p>© 2026 东云研究所 &nbsp;·&nbsp; All rights reserved.</p>
+  </footer>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const fmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' });
+
+    let _nrsBase = null;
+    let _nrsFetchedAt = null;
+
+    function text(value, fallback = '-') {
+      return value === null || value === undefined || value === '' ? fallback : String(value);
+    }
+    function esc(value, fallback = '-') {
+      return text(value, fallback).replace(/[&<>"']/g, (ch) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+    function duration(seconds) {
+      if (seconds === null || seconds === undefined) return '-';
+      const s = Math.max(0, Number(seconds) || 0);
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      if (d) return `${d}d ${h}h ${m}m`;
+      if (h) return `${h}h ${m}m`;
+      return `${m}m ${Math.floor(s % 60)}s`;
+    }
+    function pct(value) {
+      return value === null || value === undefined ? '-' : `${Number(value).toFixed(1)}%`;
+    }
+    function byteRate(value) {
+      if (value === null || value === undefined) return '-';
+      const units = ['B/s', 'KB/s', 'MB/s', 'GB/s'];
+      let rate = Math.max(0, Number(value) || 0);
+      let unit = 0;
+      while (rate >= 1024 && unit < units.length - 1) { rate /= 1024; unit++; }
+      return `${rate.toFixed(unit === 0 ? 0 : 1)} ${units[unit]}`;
+    }
+    function dl(id, rows) {
+      $(id).innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
+    }
+    function table(headers, rows) {
+      if (!rows.length) return '<div class="empty">No records</div>';
+      return `<table><thead><tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+    }
+
+    // ── Chart.js 图表 ──────────────────────────────────────────
+    function bjLabel(epochSec) {
+      const d = new Date((epochSec + 8 * 3600) * 1000);
+      const h = d.getUTCHours().toString().padStart(2, '0');
+      const m = d.getUTCMinutes().toString().padStart(2, '0');
+      return `${h}:${m}`;
+    }
+
+    function createLineChart(canvasId, color, yMax, tooltipFmt) {
+      const ctx = $(canvasId).getContext('2d');
+      return new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            data: [],
+            borderColor: color,
+            backgroundColor: color + '28',
+            borderWidth: 1.5,
+            fill: true,
+            tension: 0.2,
+            pointRadius: 0,
+            pointHitRadius: 6,
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => tooltipFmt ? tooltipFmt(ctx.parsed.y) : `${ctx.parsed.y}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: '#9aa8b7',
+                maxTicksLimit: 6,
+                font: { size: 11 }
+              },
+              grid: { color: 'rgba(255,255,255,0.04)' }
+            },
+            y: {
+              min: 0,
+              max: yMax || undefined,
+              ticks: { color: '#9aa8b7', font: { size: 11 } },
+              grid: { color: 'rgba(255,255,255,0.06)' }
+            }
+          }
+        }
+      });
+    }
+
+    function updateChart(chart, labels, data) {
+      chart.data.labels = labels;
+      chart.data.datasets[0].data = data;
+      chart.update('none');
+    }
+
+    const CHART_WINDOW_SECONDS = 300;
+    const CHART_BUCKET_SECONDS = 5;
+
+    function maxOrNull(values) {
+      const nums = values.filter(v => v !== null && v !== undefined && Number.isFinite(Number(v)));
+      return nums.length ? Math.max(...nums.map(Number)) : null;
+    }
+
+    // 固定展示最新 300 秒，并按真实时间聚合为 5 秒 bucket。
+    function aggregateMetrics(pts) {
+      const sorted = pts
+        .filter(p => p && Number.isFinite(Number(p.t)))
+        .sort((a, b) => Number(a.t) - Number(b.t));
+      if (!sorted.length) return [];
+
+      const latest = Number(sorted[sorted.length - 1].t);
+      const bucketCount = Math.ceil(CHART_WINDOW_SECONDS / CHART_BUCKET_SECONDS);
+      const windowStart = latest - CHART_WINDOW_SECONDS;
+      const buckets = Array.from({ length: bucketCount }, (_, i) => ({
+        t: windowStart + (i + 1) * CHART_BUCKET_SECONDS,
+        points: [],
+        rx_pps: [],
+        tx_pps: [],
+      }));
+
+      for (const point of sorted) {
+        const t = Number(point.t);
+        if (t < windowStart || t > latest) continue;
+        const idx = Math.min(bucketCount - 1, Math.max(0, Math.floor((t - windowStart) / CHART_BUCKET_SECONDS)));
+        buckets[idx].points.push(point);
+      }
+
+      for (let i = 1; i < sorted.length; i++) {
+        const prev = sorted[i - 1];
+        const curr = sorted[i];
+        const t = Number(curr.t);
+        if (t < windowStart || t > latest) continue;
+        const elapsed = t - Number(prev.t);
+        if (elapsed <= 0) continue;
+        const idx = Math.min(bucketCount - 1, Math.max(0, Math.floor((t - windowStart) / CHART_BUCKET_SECONDS)));
+        const rxDelta = Number(curr.rx_pkt) - Number(prev.rx_pkt);
+        const txDelta = Number(curr.tx_pkt) - Number(prev.tx_pkt);
+        if (Number.isFinite(rxDelta) && rxDelta >= 0) buckets[idx].rx_pps.push(rxDelta / elapsed);
+        if (Number.isFinite(txDelta) && txDelta >= 0) buckets[idx].tx_pps.push(txDelta / elapsed);
+      }
+
+      return buckets.map(bucket => ({
+        t:      bucket.t,
+        cpu:    maxOrNull(bucket.points.map(p => p.cpu)),
+        mem:    maxOrNull(bucket.points.map(p => p.mem)),
+        rx_pps: maxOrNull(bucket.rx_pps),
+        tx_pps: maxOrNull(bucket.tx_pps),
+        rx_bps: maxOrNull(bucket.points.map(p => p.rx_bps)),
+        tx_bps: maxOrNull(bucket.points.map(p => p.tx_bps)),
+      }));
+    }
+
+    const cpuChart    = createLineChart('cpuChart',    '#3ee07f', 100, v => `${v.toFixed(1)}%`);
+    const memChart    = createLineChart('memChart',    '#3ee07f', 100, v => `${v.toFixed(1)}%`);
+    const rxPktChart  = createLineChart('rxPktChart',  '#71b7ff', null, v => `${v.toFixed(1)} pkts/s`);
+    const txPktChart  = createLineChart('txPktChart',  '#71b7ff', null, v => `${v.toFixed(1)} pkts/s`);
+    const dlChart     = createLineChart('dlChart',     '#ffd166', null, v => `${v.toFixed(1)} KB/s`);
+    const ulChart     = createLineChart('ulChart',     '#ffd166', null, v => `${v.toFixed(1)} KB/s`);
+
+    async function refreshMetrics() {
+      try {
+        const raw = await fetch('api/metrics.json', { cache: 'no-store' }).then(r => r.json());
+        if (!raw.length) return;
+
+        const buckets = aggregateMetrics(raw);
+        const labels  = buckets.map(b => bjLabel(b.t));
+
+        updateChart(cpuChart,   labels, buckets.map(b => b.cpu));
+        updateChart(memChart,   labels, buckets.map(b => b.mem));
+        updateChart(rxPktChart, labels, buckets.map(b => b.rx_pps != null ? +b.rx_pps.toFixed(1) : null));
+        updateChart(txPktChart, labels, buckets.map(b => b.tx_pps != null ? +b.tx_pps.toFixed(1) : null));
+        updateChart(dlChart,    labels, buckets.map(b => b.rx_bps != null ? +(b.rx_bps / 1024).toFixed(1) : 0));
+        updateChart(ulChart,    labels, buckets.map(b => b.tx_bps != null ? +(b.tx_bps / 1024).toFixed(1) : 0));
+      } catch (_) {}
+    }
+
+    // ── 主数据刷新 ──────────────────────────────────────────────
+    async function refresh() {
+      try {
+        const res = await fetch('api/status.json', { cache: 'no-store' });
+        const data = await res.json();
+        render(data);
+        refreshLogPreview();
+        refreshMetrics();
+      } catch (err) {
+        $('queryState').textContent = `Dashboard fetch error: ${err.message}`;
+        $('queryState').className = 'small warn';
+      }
+    }
+
+    function render(data) {
+      const game    = data.game    || {};
+      const service = data.service || {};
+      const versions = data.versions || {};
+      const system  = data.system  || {};
+      const mem     = system.memory || {};
+      const disk    = system.disk  || {};
+      const network = data.network || {};
+      const errors  = data.errors  || [];
+
+      $('serverName').textContent = '东云研究所';
+      $('lastRefresh').textContent = data.updated_at ? fmt.format(new Date(data.updated_at)) : '-';
+      $('onlineStatus').textContent = game.online ? 'Online' : 'Offline';
+      $('onlineStatus').className = `value status ${game.online ? '' : 'offline'}`;
+      $('queryState').textContent = errors.length
+        ? `Query warning: ${errors.map(e => e.source).join(', ')}`
+        : 'Source Query OK';
+      $('queryState').className = `small ${errors.length ? 'warn' : ''}`;
+      $('currentMap').textContent   = text(game.map);
+      $('playerCount').textContent  = `${text(game.players, 0)} / ${text(game.max_players, 0)}`;
+      $('serviceState').textContent = `${text(service.active_state)} / ${text(service.sub_state)}`;
+
+      const addrParts = (network.public_address || '').split(':');
+      dl('gameInfo', [
+        ['Game',           game.game],
+        ['Folder',         game.folder],
+        ['Map code',       game.map],
+        ['Server name',    game.name],
+        ['Game server IP', addrParts[0] || '-'],
+        ['Game server port', addrParts[1] || '-'],
+        ['Latency',        game.latency_ms === null ? '-' : `${game.latency_ms} ms`],
+      ]);
+
+      const playerRows = (data.players || []).map(p =>
+        `<tr><td>${esc(p.name, 'unnamed')}</td><td>${esc(p.score, 0)}</td><td>${esc(duration(p.duration_seconds))}</td></tr>`
+      );
+      $('players').innerHTML = table(['Name', 'Score', 'Online time'], playerRows);
+
+      const bans = data.bans || [];
+      $('banSummary').textContent = `Banned players (${bans.length})`;
+      const banRows = bans.map(b =>
+        `<tr><td>${esc(b.steamid)}</td><td>${esc(b.duration)}</td></tr>`);
+      $('bans').innerHTML = table(['SteamID', 'Duration'], banRows);
+
+      const nrs = service.next_restart_seconds;
+      if (nrs != null) { _nrsBase = nrs; _nrsFetchedAt = Date.now() / 1000; }
+      const nrsText = (nrs != null)
+        ? `in ${Math.floor(nrs / 3600)}h ${String(Math.floor((nrs % 3600) / 60)).padStart(2,'0')}m`
+        : '-';
+
+      dl('runtimeInfo', [
+        ['Server existence time',   duration(system.uptime_seconds)],
+        ['Since last game restart', duration(service.service_uptime_seconds)],
+        ['Planned restart',         nrsText],
+        ['Active since',            service.active_enter_timestamp],
+        ['Started at',              service.exec_main_start_timestamp],
+        ['Server version',          versions.server],
+        ['Game version',            versions.game],
+        ['SourceMod version',       versions.sourcemod],
+      ]);
+
+      dl('resourceInfo', [
+        ['Load average', (system.load_average || []).join(' / ')],
+        ['Disk usage',   disk.used_percent
+          ? `${disk.used_percent} (${disk.used_mb ?? '-'} MB / ${disk.size_mb ?? '-'} MB)`
+          : '-'],
+      ]);
+
+    }
+
+    function refreshLogPreview() {
+      fetch('api/logs.json', { cache: 'no-store' })
+        .then(r => r.json())
+        .then(entries => renderLogPreview(entries.slice(0, 7)))
+        .catch(err => {
+          $('logPreview').innerHTML = `<div class="empty">日志加载失败: ${esc(err.message)}</div>`;
+        });
+    }
+
+    function renderLogPreview(entries) {
+      if (!entries.length) {
+        $('logPreview').innerHTML = '<div class="empty">无 Warning / Error 日志</div>';
+        return;
+      }
+      const rows = entries.map(e =>
+        `<li>
+          <span class="log-preview-time">${esc(e.time)}</span>
+          <span class="log-preview-level" style="color:${e.level === 'error' ? 'var(--red)' : 'var(--yellow)'}">${esc(e.level)}</span>
+          <span class="log-preview-message" title="${esc(e.message)}">${esc(e.message)}</span>
+        </li>`
+      ).join('');
+      $('logPreview').innerHTML = `<ul class="log-preview">${rows}</ul>`;
+    }
+
+    refresh();
+    setInterval(refresh, 10000);
+
+    function updateRestartCountdown() {
+      if (_nrsBase == null) return;
+      const remaining = Math.max(0, Math.round(_nrsBase - (Date.now() / 1000 - _nrsFetchedAt)));
+      const h = Math.floor(remaining / 3600);
+      const m = Math.floor((remaining % 3600) / 60);
+      const txt = remaining > 0
+        ? `in ${h}h ${String(m).padStart(2,'0')}m`
+        : 'Restarting soon';
+      for (const dt of $('runtimeInfo').querySelectorAll('dt')) {
+        if (dt.textContent === 'Planned restart') {
+          const dd = dt.nextElementSibling;
+          if (dd) dd.textContent = txt;
+          break;
+        }
+      }
+    }
+    setInterval(updateRestartCountdown, 1000);
+
+    function openLogModal() {
+      $('logModal').style.display = 'flex';
+      $('logTableWrap').innerHTML = '<div class="empty">加载中…</div>';
+      fetch('api/logs.json', { cache: 'no-store' })
+        .then(r => r.json())
+        .then(renderLogs)
+        .catch(err => {
+          $('logTableWrap').innerHTML = `<div class="empty">加载失败: ${esc(err.message)}</div>`;
+        });
+    }
+    function closeLogModal() {
+      $('logModal').style.display = 'none';
+    }
+    function renderLogs(entries) {
+      if (!entries.length) {
+        $('logTableWrap').innerHTML = '<div class="empty">无 Warning / Error 日志</div>';
+        return;
+      }
+      const rows = entries.map(e =>
+        `<tr>
+          <td>${esc(e.time)}</td>
+          <td style="color:${e.level === 'error' ? 'var(--red)' : 'var(--yellow)'}; font-weight:700">${esc(e.level.toUpperCase())}</td>
+          <td>${esc(e.message)}</td>
+        </tr>`
+      ).join('');
+      $('logTableWrap').innerHTML =
+        `<table><thead><tr><th>时间</th><th>级别</th><th>消息</th></tr></thead><tbody>${rows}</tbody></table>`;
+    }
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLogModal(); });
+  </script>
+</body>
+</html>
