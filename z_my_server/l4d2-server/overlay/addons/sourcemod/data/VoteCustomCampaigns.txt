@@ -1,0 +1,23 @@
+"VoteCustomCampaigns"
+{
+	"1"
+	{
+		"mapinfo"		"l4d2_tank_challenge"
+		"mapname"		"坦克派对(全图只有坦克)"
+	}
+	"2"
+	{
+		"mapinfo"		"uf1_boulevard"
+		"mapname"		"城市逃亡"
+	}
+	"3"
+	{
+		"mapinfo"		"qe_1_cliche"
+		"mapname"		"伦理问题-1"
+	}
+	"4"
+	{
+		"mapinfo"		"qe2_ep1"
+		"mapname"		"伦理问题-2"
+	}
+}
